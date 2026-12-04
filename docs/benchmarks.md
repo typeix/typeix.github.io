@@ -21,16 +21,14 @@ All frameworks are clustered over the available CPUs, so the figures describe th
 
 ## 2026 — node:26, Typeix 9.x
 
-Typeix was measured on the `9.1.0-rc.3` pre-release, pinned exactly; the other frameworks use the latest stable releases.
-
 |                          | Version     | Router | Requests/s | Latency | Throughput/Mb |
 | :--                      | --:         | --:    | :-:        | --:     | --:           |
-|`@typeix/router`          | 9.1.0-rc.3  | ✓      | 331226     | 2.41    | 46.37         |
-|`@typeix/resty`           | 9.1.0-rc.3  | ✓      | 325062     | 2.42    | 45.51         |
-|`express`                 | ^5.3.0      | ✓      | 304806     | 2.80    | 57.00         |
-|`fastify`                 | ^5.12.8     | ✓      | 295456     | 3.07    | 55.55         |
-|`@nestjs/platform-fastify`| ^12.6.3     | ✓      | 295050     | 2.82    | 55.47         |
-|`@nestjs/platform-express`| ^12.6.3     | ✓      | 260218     | 3.45    | 65.58         |
+|`@typeix/resty`           | ^9.1.0      | ✓      | 363974     | 2.12    | 50.96         |
+|`@typeix/router`          | ^9.1.0      | ✓      | 338867     | 2.30    | 47.44         |
+|`express`                 | ^5.3.0      | ✓      | 331290     | 2.41    | 61.95         |
+|`@nestjs/platform-fastify`| ^12.6.3     | ✓      | 330419     | 2.42    | 62.12         |
+|`fastify`                 | ^5.12.8     | ✓      | 314003     | 2.74    | 59.03         |
+|`@nestjs/platform-express`| ^12.6.3     | ✓      | 295770     | 3.01    | 74.53         |
 
 :fontawesome-brands-github: code you can find on [benchmarks repository](https://github.com/typeix/benchmarks)
 
