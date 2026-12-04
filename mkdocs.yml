@@ -4,6 +4,13 @@ site_author: Igor Ivanovic
 site_description: >-
   Fast, unopinionated, minimalist typescript framework for building efficient and scalable applications.
 extra_css: [ ]
+
+# Computes a content hash per static asset (CSS and JS) so templates can append
+# ?v=<hash>. GitHub Pages caches unhashed assets for 10 minutes, which can
+# serve new HTML against an old stylesheet or script.
+hooks:
+  - hooks/asset_hashes.py
+
 # Repository
 repo_name: typeix
 repo_url: https://github.com/typeix/typeix

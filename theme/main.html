@@ -1,17 +1,22 @@
 {% extends "base.html" %}
+{% import "partials/asset_url.html" as assets with context %}
+
 {% block announce %}
 {{ super() }}
 <a href="{{ 'packages/' | url }}">
   <strong>v{{ config.extra.version }}</strong> is out — GraphQL query limits, multi-version OpenAPI docs, and a faster injector.
 </a>
 {% endblock %}
+
 {% block extrahead %}
 {{ super() }}
-<link rel="stylesheet" href="{{ 'assets/stylesheets/main.8464ae1a.min.css' | url }}" />
-<link rel="stylesheet" href="{{ 'assets/stylesheets/shell.css' | url }}" />
+{# Stylesheets carry ?v=<content-hash> so a deploy can never pair new HTML with
+   an old stylesheet cached by GitHub Pages for 10 minutes. #}
+<link rel="stylesheet" href="{{ assets.hashed('assets/stylesheets/main.8464ae1a.min.css') }}" />
+<link rel="stylesheet" href="{{ assets.hashed('assets/stylesheets/shell.css') }}" />
 {% if page.is_homepage %}
-<link rel="stylesheet" href="{{ 'assets/stylesheets/home.css' | url }}">
+<link rel="stylesheet" href="{{ assets.hashed('assets/stylesheets/home.css') }}">
 {% else %}
-<link rel="stylesheet" href="{{ 'assets/stylesheets/docs.css' | url }}">
+<link rel="stylesheet" href="{{ assets.hashed('assets/stylesheets/docs.css') }}">
 {% endif %}
 {% endblock %}

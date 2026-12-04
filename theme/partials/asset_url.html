@@ -1,0 +1,16 @@
+{#-
+  Append the build-time content hash to a static asset URL.
+
+  `path` is the published path, e.g. "assets/stylesheets/home.css". The hash
+  comes from hooks/asset_hashes.py via `config.extra.asset_hashes`; when an
+  asset is not covered (or the hook is disabled) the plain URL is returned
+  rather than a broken `?v=`.
+
+  Usage:  {{ hashed('assets/stylesheets/home.css') }}
+-#}
+{%- macro hashed(path) -%}
+  {%- set base = path | url -%}
+  {%- set hashes = config.extra.asset_hashes if config.extra and config.extra.asset_hashes else {} -%}
+  {%- set digest = hashes[path] if path in hashes else '' -%}
+  {{- base ~ ('?v=' ~ digest if digest else '') -}}
+{%- endmacro -%}
