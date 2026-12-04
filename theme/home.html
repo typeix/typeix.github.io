@@ -1,51 +1,232 @@
 {% extends "main.html" %}
 {% block tabs %}
 {{ super() }}
-<section class="mdx-container">
-    <div class="md-grid md-typeset">
-        <div class="mdx-hero">
-            <div class="mdx-hero__image">
-                <img src="{{ 'assets/coding.png' | url }}" />
-            </div>
-            <div class="mdx-hero__content">
-                <h1>{{ config.home.intro_section.h1 }}</h1>
-                <p>{{ config.home.intro_section.description }}</p>
-                <a href="{{ config.docs_url | url }}" title="{{ page.next_page.title | e }}"
-                   class="md-button md-button--primary">
-                    Getting started
-                </a>
-                <a href="{{ config.repo_url | url }}" class="md-button">
-                    <i class="twemoji">{% include ".icons/fontawesome/brands/github.svg" %}</i>
-                    Source Code
-                </a>
-            </div>
+{% set home = config.extra.home %}
+<div class="tx-home">
+
+  <section class="tx-hero">
+    <div class="tx-wrap tx-hero__grid">
+      <div class="tx-hero__copy">
+        <p class="tx-eyebrow"><span class="tx-dot" aria-hidden="true"></span>{{ home.hero.eyebrow }}</p>
+        <h1 class="tx-h1">{{ home.hero.h1 }}</h1>
+        <p class="tx-lede">{{ home.hero.description }}</p>
+
+        <div class="tx-install">
+          <span class="tx-install__prompt" aria-hidden="true">$</span>
+          <code id="tx-install">{{ home.hero.install }}</code>
+          <button class="tx-copy" type="button" data-tx-copy="#tx-install" aria-label="Copy install command">Copy</button>
         </div>
+
+        <div class="tx-cta">
+          <a class="md-button md-button--primary" href="{{ 'documentation/getting-started/' | url }}">Get started</a>
+          <a class="md-button tx-btn-ghost" href="{{ config.repo_url }}" target="_blank" rel="noopener">
+            <span class="tx-btn-ghost__icon">{% include ".icons/fontawesome/brands/github.svg" %}</span>
+            Source
+          </a>
+        </div>
+      </div>
+
+      <div class="tx-code" data-tx-tabs>
+        <div class="tx-code__bar" role="tablist" aria-label="Example files">
+          <button class="tx-tab is-active" type="button" role="tab" aria-selected="true"
+                  aria-controls="tx-pane-controller" data-tx-tab="tx-pane-controller">users.controller.ts</button>
+          <button class="tx-tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="tx-pane-module" data-tx-tab="tx-pane-module">app.module.ts</button>
+          <button class="tx-tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="tx-pane-graphql" data-tx-tab="tx-pane-graphql">users.resolver.ts</button>
+          <button class="tx-tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="tx-pane-bootstrap" data-tx-tab="tx-pane-bootstrap">bootstrap.ts</button>
+        </div>
+
+        <pre class="tx-pane is-active" id="tx-pane-controller" role="tabpanel"
+             aria-labelledby="tx-tab-controller" tabindex="0"><code><span class="t-dec">@Controller</span>({path: <span class="t-str">"/users"</span>})
+<span class="t-key">export class</span> <span class="t-type">UsersController</span> {
+  <span class="t-dec">@Inject</span>() <span class="t-key">private</span> users: <span class="t-type">UserService</span>;
+
+  <span class="t-dec">@GET</span>(<span class="t-str">"/&lt;id&gt;"</span>)
+  <span class="t-fn">findById</span>(<span class="t-dec">@PathParam</span>(<span class="t-str">"id"</span>) id: <span class="t-type">string</span>) {
+    <span class="t-key">return</span> <span class="t-key">this</span>.users.<span class="t-fn">find</span>(id);
+  }
+}</code></pre>
+
+        <pre class="tx-pane" id="tx-pane-module" role="tabpanel"
+             aria-labelledby="tx-tab-module" tabindex="0"><code><span class="t-dec">@RootModule</span>({
+  shared_providers: [],
+  imports: [<span class="t-type">UsersModule</span>],
+  controllers: [<span class="t-type">UsersController</span>]
+})
+<span class="t-key">export class</span> <span class="t-type">ApplicationModule</span> {}</code></pre>
+
+        <pre class="tx-pane" id="tx-pane-graphql" role="tabpanel"
+             aria-labelledby="tx-tab-graphql" tabindex="0"><code><span class="t-dec">@Resolver</span>(() =&gt; <span class="t-type">User</span>)
+<span class="t-key">export class</span> <span class="t-type">UsersResolver</span> {
+  <span class="t-dec">@Inject</span>() <span class="t-key">private</span> users: <span class="t-type">UserService</span>;
+
+  <span class="t-dec">@Query</span>(() =&gt; [<span class="t-type">User</span>])
+  <span class="t-fn">list</span>(): <span class="t-type">Promise</span>&lt;<span class="t-type">User</span>[]&gt; {
+    <span class="t-key">return</span> <span class="t-key">this</span>.users.<span class="t-fn">list</span>();
+  }
+}</code></pre>
+
+        <pre class="tx-pane" id="tx-pane-bootstrap" role="tabpanel"
+             aria-labelledby="tx-tab-bootstrap" tabindex="0"><code><span class="t-key">import</span> {createServer} <span class="t-key">from</span> <span class="t-str">"http"</span>;
+<span class="t-key">import</span> {pipeServer} <span class="t-key">from</span> <span class="t-str">"@typeix/resty"</span>;
+
+<span class="t-key">async function</span> <span class="t-fn">bootstrap</span>() {
+  <span class="t-key">const</span> server = <span class="t-fn">createServer</span>();
+  <span class="t-key">await</span> <span class="t-fn">pipeServer</span>(server, <span class="t-type">ApplicationModule</span>);
+  server.<span class="t-fn">listen</span>(<span class="t-num">3000</span>);
+}
+
+<span class="t-fn">bootstrap</span>();</code></pre>
+      </div>
     </div>
-</section>
-<section class="md-bg-theme md-badge-container">
-    <ul class="md-badges">
-        {% for item in config.home.badges %}
-        <li class="item">
-            <i class="twemoji">{% include ".icons/"+ item.icon +".svg" %}</i>
-            <div class="title">{{ item.title }}</div>
-            <div class="intro">{{ item.description }}</div>
+  </section>
+
+  <section class="tx-stats">
+    <div class="tx-wrap tx-stats__grid">
+      {% for item in home.stats %}
+      <div class="tx-stat">
+        <div class="tx-stat__value">{{ item.value }}</div>
+        <div class="tx-stat__label">{{ item.label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="tx-section">
+    <div class="tx-wrap">
+      <p class="tx-kicker">What you get</p>
+      <h2 class="tx-h2">Batteries included, opinions optional.</h2>
+      <div class="tx-features">
+        {% for item in home.features %}
+        <a class="tx-card" href="{{ item.link | url }}">
+          <span class="tx-chip">{{ item.code }}</span>
+          <h3 class="tx-card__title">{{ item.title }}</h3>
+          <p class="tx-card__text">{{ item.description }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="tx-section tx-section--alt">
+    <div class="tx-wrap">
+      <p class="tx-kicker">Lifecycle</p>
+      <h2 class="tx-h2">Three steps from empty folder to routed API.</h2>
+      <ol class="tx-steps">
+        {% for item in home.lifecycle %}
+        <li class="tx-step">
+          <span class="tx-step__num">{{ "%02d" | format(loop.index) }}</span>
+          <h3 class="tx-step__title">{{ item.title }}</h3>
+          <p class="tx-step__text">{{ item.description }}</p>
         </li>
         {% endfor %}
-    </ul>
-</section>
-<section>
-    <div class="md-grid md-typeset">
-        <div class="md-preview">
-            <h1>{{ config.home.live_preview.h1 }}</h1>
-            <p>{{ config.home.live_preview.description }}</p>
-            <iframe src="https://stackblitz.com/edit/stackblitz-starters-3di53j?embed=1&file=src%2Fbootstrap.ts"
-               style="width:100%; height:500px; border:0; border-radius: 4px; overflow:hidden;"
-               title="Typeix Resty Starterkit"
-               sandbox="allow-modals allow-forms allow-popups allow-scripts allow-same-origin"
-             ></iframe>
-        </div>
+      </ol>
     </div>
-</section>
+  </section>
+
+  <section class="tx-section">
+    <div class="tx-wrap">
+      <p class="tx-kicker">Packages</p>
+      <h2 class="tx-h2">Pick what you need. Leave the rest.</h2>
+      <div class="tx-pkgs">
+        {% for item in home.packages %}
+        <a class="tx-pkg" href="{{ item.link | url }}">
+          <span class="tx-pkg__name">{{ item.name }}</span>
+          <span class="tx-pkg__desc">{{ item.description }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="tx-section tx-section--alt">
+    <div class="tx-wrap">
+      <div class="tx-preview__head">
+        <div>
+          <p class="tx-kicker">Live preview</p>
+          <h2 class="tx-h2">{{ home.preview.title }}</h2>
+          <p class="tx-lede">{{ home.preview.description }}</p>
+        </div>
+        <a class="md-button tx-btn-ghost"
+           href="https://stackblitz.com/edit/stackblitz-starters-3di53j?file=src%2Fbootstrap.ts"
+           target="_blank" rel="noopener">Open in StackBlitz</a>
+      </div>
+      <div class="tx-preview__frame">
+        <iframe src="https://stackblitz.com/edit/stackblitz-starters-3di53j?embed=1&amp;file=src%2Fbootstrap.ts"
+                title="Typeix Resty starter"
+                loading="lazy"
+                sandbox="allow-modals allow-forms allow-popups allow-scripts allow-same-origin"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="tx-final">
+    <div class="tx-wrap tx-final__inner">
+      <h2 class="tx-h2">Ready when you are.</h2>
+      <p class="tx-lede">Fourteen packages, one mental model. Start with a single controller.</p>
+      <div class="tx-cta">
+        <a class="md-button md-button--primary" href="{{ 'documentation/getting-started/' | url }}">Getting started</a>
+        <a class="md-button tx-btn-ghost" href="{{ 'packages/' | url }}">Browse packages</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="tx-foot">
+    <div class="tx-wrap tx-foot__inner">
+      <span>MIT licensed · @typeix 9.0.0</span>
+      <span class="tx-foot__links">
+        <a href="{{ config.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://twitter.com/{{ config.extra.twitter }}" target="_blank" rel="noopener">Twitter</a>
+        <a href="{{ 'roadmap/' | url }}">Roadmap</a>
+        <a href="{{ 'benchmarks/' | url }}">Benchmarks</a>
+      </span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.querySelector("[data-tx-tabs]");
+  if (root) {
+    var tabs = root.querySelectorAll("[data-tx-tab]");
+    var panes = root.querySelectorAll(".tx-pane");
+
+    function activate(tab) {
+      Array.prototype.forEach.call(tabs, function (item) {
+        var on = item === tab;
+        item.classList.toggle("is-active", on);
+        item.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      Array.prototype.forEach.call(panes, function (pane) {
+        pane.classList.toggle("is-active", pane.id === tab.getAttribute("data-tx-tab"));
+      });
+    }
+
+    Array.prototype.forEach.call(tabs, function (tab) {
+      tab.addEventListener("click", function () { activate(tab); });
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tx-copy]"), function (button) {
+    button.addEventListener("click", function () {
+      var target = document.querySelector(button.getAttribute("data-tx-copy"));
+      if (!target || !navigator.clipboard) { return; }
+      navigator.clipboard.writeText(target.textContent.trim()).then(function () {
+        button.textContent = "Copied";
+        button.classList.add("is-done");
+        window.setTimeout(function () {
+          button.textContent = "Copy";
+          button.classList.remove("is-done");
+        }, 1600);
+      });
+    });
+  });
+})();
+</script>
 {% endblock %}
 {% block content %}{% endblock %}
 {% block footer %}{% endblock %}

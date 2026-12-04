@@ -25,7 +25,7 @@ work on different components independently. This pattern is widely used in vario
 is a fundamental concept in building robust and scalable applications.
 
 
-![Model View Controller](/assets/mvc.png)
+![Model View Controller](../../assets/mvc.png)
 
 
 In order to create an MVC app, we also need a template engine to render our HTML views.
@@ -91,9 +91,9 @@ Let's create custom template main.hbs:
 ## Service
 Let's create a template service which is responsible for loading, compiling and rendering template from disk.
 
-NOTE:
-> In following example we are going to load and compile template and store it in memory
-> for production use it's better to precompile template and loading it from disk as javascript file.
+!!! note
+    In following example we are going to load and compile template and store it in memory
+    for production use it's better to precompile template and loading it from disk as javascript file.
 
 
 ```ts
@@ -178,8 +178,8 @@ export class HomeController {
   }
 }
 ```
-NOTE:
-> In following example we did not use models, we just send data from controller as mock.
+!!! note
+    In following example we did not use models, we just send data from controller as mock.
 
 ## Render Interceptor
 In order to make repeatable TemplateEngineService code obsolete, we will move that code into method interceptor.

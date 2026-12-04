@@ -1,12 +1,8 @@
 {% extends "base.html" %}
 {% block announce %}
 {{ super() }}
-<a href="https://twitter.com/{{ config.extra.twitter }}">
-  For updates follow <strong>@{{ config.extra.twitter }}</strong> on
-  <span class="twemoji twitter">
-      {% include ".icons/fontawesome/brands/twitter.svg" %}
-    </span>
-  <strong>Twitter</strong>
+<a href="{{ 'packages/' | url }}">
+  <strong>v9.0.0</strong> is out — GraphQL, OpenAPI&nbsp;3.1 and WebSocket support, one package each.
 </a>
 {% endblock %}
 {% block extrahead %}

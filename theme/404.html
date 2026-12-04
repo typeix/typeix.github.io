@@ -1,0 +1,87 @@
+{% extends "main.html" %}
+{% block content %}
+<div class="tx-404 md-typeset">
+  <style>
+    .tx-404 {
+      /* inherits Material typography; scoped so nothing else is affected */
+      max-width: 40rem;
+      padding: 3rem 0 4rem;
+    }
+    .tx-404__code {
+      display: block;
+      font-size: clamp(3.5rem, 9vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--md-primary-fg-color);
+    }
+    .tx-404 h1 {
+      margin: 0.6rem 0 0.4rem;
+      font-size: 1.35rem;
+    }
+    .tx-404 p {
+      color: var(--md-default-fg-color--light);
+    }
+    .tx-404__links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 0.5rem;
+      margin-top: 1.6rem;
+    }
+    .tx-404__links a {
+      display: block;
+      padding: 0.7rem 0.9rem;
+      text-decoration: none;
+      border: 1px solid var(--md-default-fg-color--lightest);
+      border-radius: 0.4rem;
+      color: var(--md-default-fg-color);
+    }
+    .tx-404__links a:hover {
+      border-color: var(--md-primary-fg-color);
+      color: var(--md-primary-fg-color);
+    }
+    .tx-404__links strong {
+      display: block;
+      font-size: 0.8rem;
+    }
+    .tx-404__links span {
+      font-size: 0.68rem;
+      color: var(--md-default-fg-color--light);
+    }
+  </style>
+
+  <span class="tx-404__code">404</span>
+  <h1>This route isn't registered.</h1>
+  <p>
+    The page you asked for doesn't exist — or it moved when the docs were reorganised for 9.0.
+    Try the search, or start from one of these:
+  </p>
+
+  <div class="tx-404__links">
+    <a href="{{ 'documentation/getting-started/' | url }}">
+      <strong>Getting started</strong>
+      <span>Install, scaffold and boot a project</span>
+    </a>
+    <a href="{{ 'packages/' | url }}">
+      <strong>Packages</strong>
+      <span>API reference for all 14 packages</span>
+    </a>
+    <a href="{{ 'documentation/rest/controllers/' | url }}">
+      <strong>Controllers</strong>
+      <span>Routing, params and error handling</span>
+    </a>
+    <a href="{{ 'documentation/graphql/quick-start/' | url }}">
+      <strong>GraphQL</strong>
+      <span>Code-first schema on the resty router</span>
+    </a>
+    <a href="{{ 'roadmap/' | url }}">
+      <strong>Roadmap</strong>
+      <span>What's shipped and what's next</span>
+    </a>
+    <a href="{{ config.repo_url }}" target="_blank" rel="noopener">
+      <strong>GitHub</strong>
+      <span>Source, issues and examples</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

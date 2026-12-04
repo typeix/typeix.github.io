@@ -122,9 +122,10 @@ interface IProvider {
 
 ## Injector API
 
-**NOTE:** <br/> By default all providers are immutable, however you can define mutable provider keys. <br />
-If provider is not mutable, and you are trying to create new instance of same provider on current Injector instance,
-injector will throw error.
+!!! note "Mutable providers"
+    By default all providers are immutable, however you can define mutable provider keys.
+    If provider is not mutable, and you are trying to create new instance of same provider on current Injector instance,
+    injector will throw error.
 
 `Injector.getProviders(provider: IProvider, propertyKey?: string)` will return all providers which needs to be injected,
 if propertyKey is not defined injector will return providers for constructor.

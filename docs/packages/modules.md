@@ -123,9 +123,10 @@ class ApplicationModuleB {
 
 
 ## ModuleInjector
-**NOTE:** <br/> By default all providers are immutable, however you can define mutable provider keys. <br />
-If provider is not mutable, and you are trying to create new instance of same provider on current ModuleInjector instance,
-injector will throw error.
+!!! note "Mutable providers"
+    By default all providers are immutable, however you can define mutable provider keys.
+    If provider is not mutable, and you are trying to create new instance of same provider on current ModuleInjector instance,
+    injector will throw error.
 
 ### Async
 Since version 8.x default Injector behavior is converted to async API, if you want to use sync api you need to use

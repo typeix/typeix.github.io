@@ -7,12 +7,11 @@ extra_css: [ ]
 # Repository
 repo_name: typeix
 repo_url: https://github.com/typeix/typeix
-docs_url: /getting-started
 edit_uri: ""
 
 
 # Copyright
-copyright: Copyright &copy; 2016 - 2021 Igor Ivanovic
+copyright: Copyright &copy; 2016 - 2026 Igor Ivanovic
 
 theme:
   name: material
@@ -93,6 +92,105 @@ extra:
     - icon: fontawesome/brands/linkedin
       link: https://www.linkedin.com/in/igorivanoviczg
 
+  # Homepage content. Kept under `extra` so MkDocs accepts the keys without
+  # warnings; theme/home.html reads them through `config.extra.home`.
+  home:
+    hero:
+      eyebrow: "v9.0.0 · Node.js 26 · TypeScript 6"
+      h1: "A framework that gets out of your way."
+      description: >-
+        Dependency injection, modules, routing and a request lifecycle built on
+        decorators. Ship a REST API, a GraphQL endpoint or a Lambda handler from
+        one module graph, without glue code.
+      install: "npm i @typeix/resty"
+    stats:
+      - value: "14"
+        label: "packages, one dependency graph"
+      - value: "3"
+        label: "protocols: http, https, http2"
+      - value: "0"
+        label: "runtime deps in @typeix/utils"
+      - value: "9.0.0"
+        label: "current release"
+    features:
+      - code: "DI"
+        title: "Dependency injection"
+        description: "Hierarchical injectors, constructor and property injection, and request-scoped controllers."
+        link: packages/di/
+      - code: "MOD"
+        title: "Composable modules"
+        description: "Imports and exports build a graph at boot. A module only sees what it deliberately exports."
+        link: packages/modules/
+      - code: "REST"
+        title: "Decorator routing"
+        description: "Controller and GET decorators map onto the router: param captures, regex segments and per-route error handlers."
+        link: packages/router/
+      - code: "GQL"
+        title: "GraphQL, code-first"
+        description: "Schema built from decorators, resolvers resolved through DI, with query limits and error masking."
+        link: packages/resty-graphql/
+      - code: "API"
+        title: "OpenAPI 3.1"
+        description: "The document is generated from the routes the router registered, so it cannot drift from your API."
+        link: packages/resty-swagger/
+      - code: "WS"
+        title: "WebSockets and Lambda"
+        description: "WebSocket and Socket.IO controllers share the injector. The Lambda adapter reuses the app between invocations."
+        link: packages/resty-ws/
+    lifecycle:
+      - title: "Declare the graph"
+        description: "Root and feature module decorators describe which controllers and providers belong together."
+      - title: "pipeServer builds it"
+        description: "One async call resolves the injector, attaches the router and registers every route."
+      - title: "Attach what you need"
+        description: "pipeSwagger, pipeGraphQL and pipeWebSocket reuse the same graph on the same server."
+    packages:
+      - name: "@typeix/resty"
+        description: "The framework: controllers, REST decorators, interceptors."
+        link: packages/resty/
+      - name: "@typeix/di"
+        description: "Injector hierarchy, provider types, method interceptors."
+        link: packages/di/
+      - name: "@typeix/modules"
+        description: "Module graph: imports, exports and boot order."
+        link: packages/modules/
+      - name: "@typeix/router"
+        description: "http, https and http2 routing with param captures."
+        link: packages/router/
+      - name: "@typeix/metadata"
+        description: "Decorator plumbing with a cached, revision-checked scan."
+        link: packages/metadata/
+      - name: "@typeix/logger"
+        description: "Pino wrapper used by the framework's own bootstrap."
+        link: packages/logger/
+      - name: "@typeix/utils"
+        description: "Type predicates and helpers. Zero dependencies."
+        link: packages/utils/
+      - name: "@typeix/resty-graphql"
+        description: "Code-first GraphQL schema and HTTP endpoint."
+        link: packages/resty-graphql/
+      - name: "@typeix/resty-swagger"
+        description: "OpenAPI 3.1 document and docs UI from live routes."
+        link: packages/resty-swagger/
+      - name: "@typeix/resty-ws"
+        description: "WebSocket controllers on the same injector."
+        link: packages/resty-ws/
+      - name: "@typeix/resty-socket-io"
+        description: "Socket.IO controllers and middleware."
+        link: packages/resty-socket-io/
+      - name: "@typeix/resty-aws-lambda"
+        description: "Run a resty application as a Lambda handler."
+        link: packages/resty/aws-lambda-integration/
+      - name: "@typeix/cli"
+        description: "Scaffold, build and run a project."
+        link: packages/cli/
+      - name: "@typeix/schematics"
+        description: "The generators behind the CLI."
+        link: packages/schematics/
+    preview:
+      title: "Run it in the browser"
+      description: "A complete resty application on StackBlitz. Edit the controller and watch the route change."
+
 # Extensions
 markdown_extensions:
   - admonition
@@ -112,8 +210,8 @@ markdown_extensions:
   - pymdownx.critic
   - pymdownx.details
   - pymdownx.emoji:
-      emoji_index: !!python/name:materialx.emoji.twemoji
-      emoji_generator: !!python/name:materialx.emoji.to_svg
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.highlight
   - pymdownx.inlinehilite
   - pymdownx.keys
@@ -149,7 +247,7 @@ nav:
           - Interceptors: documentation/rest/interceptors.md
           - Controllers: documentation/rest/controllers.md
           - Testing:
-              - documentation/rest/testing/index.md
+              - Testing: documentation/rest/testing/index.md
               - Integration: documentation/rest/testing/integration.md
               - Unit: documentation/rest/testing/unit.md
 
@@ -192,23 +290,3 @@ nav:
   - Benchmarks: benchmarks.md
   - Roadmap: roadmap.md
 
-
-# Data props
-
-home:
-  intro_section:
-    h1: Hello, Typeix!
-    description: Fast, unopinionated, minimalist framework for building efficient and scalable applications and libraries with typescript or javascript.
-  badges:
-    - title: EXTENSIBLE
-      description: Provides flexibility by allowing use core libraries in own projects.
-      icon: material/cogs
-    - title: VERSATILE
-      description: Adaptable ecosystem for all kinds of server-side applications or custom libraries.
-      icon: material/auto-fix
-    - title: LIGHTWEIGHT
-      description: "@typeix/resty is a minimal and flexible Node.js web application framework that provides a robust set of features."
-      icon: material/progress-wrench
-  live_preview:
-    h1: Live preview
-    description: See how your application may potentially look.
