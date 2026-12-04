@@ -4,39 +4,38 @@ title: Integration Testing
 ---
 
 # Integration testing
-Unlike unit testing, which focuses on individual modules and classes, 
-end-to-end testing covers the interaction of classes and modules.
+Unlike unit testing, which focuses on individual modules and classes,
+integration testing covers the interaction of classes and modules.
 
-In the following example we will write a test which starts fake server and will
-execute `GET /` route and compare results which is actually sent to client!
+Resty ships `fakeHttpServer`, which boots the real module graph and router without binding a socket, so an integration
+test exercises the same route registration and handler pipeline as production.
+
+In the following example we will write a test which starts a fake server and executes `GET /`
+and compare the result that is actually sent to the client:
 ```ts
-import {Injector, fakeHttpServer} from "@typeix/resty";
-import {HomeController} from "@app/controllers/home.controller";
-import {TemplateEngine} from "@app/components/templating-engine.service";
+import {fakeHttpServer, FakeServerApi} from "@typeix/resty";
 import {ApplicationModule} from "@app/application.module";
 
 describe("Home controller", () => {
-  let fakeServer;
-  
+  let fakeServer: FakeServerApi;
+
   beforeEach(async () => {
     fakeServer = await fakeHttpServer(ApplicationModule);
-  }); 
-  
-  test("GET /", async () => {
-    const injector = Injector.createAndResolve(TemplateEngine, []);  
-    const templateEngine = injector.get(TemplateEngine);
-    const body = await templateEngine.compileAndRender("home_id", {
-      id: "NO_ID",
-      name: "this is home page",
-      title: "Home page example"
-    });
-    
-    const result = fakeServer.GET("/");
-    expect(result.getBody().toString()).toEqual(body.toString());
   });
-  
+
+  test("GET /", async () => {
+    const result = await fakeServer.GET("/");
+
+    expect(result.getStatusCode()).toEqual(200);
+    expect(result.getBody().toString()).toContain("Home page example");
+  });
 });
 ```
-As you can see there is no extra magic except using dependency injection or `Injector` 
-to create instance of templating engine and `fakeServer` to bootstrap application
-and execute `GET /` route.
+
+`fakeServer` exposes a method per HTTP method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, ...). Each accepts a path,
+optional headers and an optional body, and returns a `FakeServerResponse` with `getBody()`, `getStatusCode()`,
+`getHeader(name)` and `getHeaders()`.
+
+Use `fakeHttpServer(ApplicationModule, {mockProviders: [...]})` to replace a provider in the application graph for the
+test. It uses the same `pipeServer` path, so feature packages such as websockets and GraphQL can be tested against the
+same application instance.

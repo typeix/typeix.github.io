@@ -63,11 +63,21 @@ plugins:
         "packages/typeix-resty.md": "packages/resty.md"
         "packages/resty/typeix-resty.md": "packages/resty.md"
         "packages/typeix-resty-aws-lambda.md": "packages/resty/aws-lambda-integration.md"
+        "packages/resty-aws-lambda.md": "packages/resty/aws-lambda-integration.md"
         "packages/typeix-di.md": "packages/di.md"
         "packages/typeix-logger.md": "packages/logger.md"
         "packages/typeix-metadata.md": "packages/metadata.md"
         "packages/typeix-modules.md": "packages/modules.md"
         "packages/typeix-router.md": "packages/router.md"
+        "packages/typeix-utils.md": "packages/utils.md"
+        "packages/typeix-cli.md": "packages/cli.md"
+        "packages/typeix-schematics.md": "packages/schematics.md"
+        "packages/typeix-resty-ws.md": "packages/resty-ws.md"
+        "packages/typeix-resty-socket-io.md": "packages/resty-socket-io.md"
+        "packages/typeix-resty-swagger.md": "packages/resty-swagger.md"
+        "packages/typeix-resty-graphql.md": "packages/resty-graphql.md"
+        "documentation/websockets.md": "documentation/websockets/websocket.md"
+        "documentation/graphql.md": "documentation/graphql/quick-start.md"
 
 # Customization
 extra:
@@ -151,24 +161,34 @@ nav:
           - Quick Start: documentation/graphql/quick-start.md
           - Types and Fields: documentation/graphql/types-and-fields.md
           - Resolvers: documentation/graphql/resolvers.md
-          # - Mutations: documentation/graphql/mutations.md
-          # - Directives: documentation/graphql/directives.md
-          # - Scalars: documentation/graphql/scalars.md
-          # - Subscriptions: documentation/graphql/subscriptions.md
-          # - Unions and Enums: documentation/graphql/unions-and-enums.md
+          - Mutations: documentation/graphql/mutations.md
+          - Scalars: documentation/graphql/scalars.md
+          - Unions and Enums: documentation/graphql/unions-and-enums.md
+          - Directives: documentation/graphql/directives.md
+          - Subscriptions: documentation/graphql/subscriptions.md
+
       - WebSockets:
-          - Quick Start: documentation/websockets/websocket.md
-      - Node Packages:
+          - WebSocket: documentation/websockets/websocket.md
+          - Socket.IO: documentation/websockets/socket-io.md
+          - STOMP: documentation/websockets/stomp.md
+
+      - Packages:
+          - Overview: packages.md
           - "@typeix/resty": packages/resty.md
+          - "@typeix/resty-ws": packages/resty-ws.md
+          - "@typeix/resty-socket-io": packages/resty-socket-io.md
+          - "@typeix/resty-swagger": packages/resty-swagger.md
+          - "@typeix/resty-graphql": packages/resty-graphql.md
           - "@typeix/resty-aws-lambda": packages/resty/aws-lambda-integration.md
           - "@typeix/metadata": packages/metadata.md
           - "@typeix/di": packages/di.md
           - "@typeix/modules": packages/modules.md
           - "@typeix/router": packages/router.md
           - "@typeix/logger": packages/logger.md
+          - "@typeix/utils": packages/utils.md
+          - "@typeix/cli": packages/cli.md
+          - "@typeix/schematics": packages/schematics.md
 
-
-          # - AWS Lambda Adapter: packages/resty/typeix-resty-aws-lambda.md
   - Benchmarks: benchmarks.md
   - Roadmap: roadmap.md
 

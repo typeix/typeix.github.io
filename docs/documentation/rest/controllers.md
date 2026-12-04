@@ -101,7 +101,7 @@ Earlier, we defined an endpoint to fetch the customer resource (GET route).
 We'll typically also want to provide an endpoint that creates new records. <br />
 For this, let's create the POST handler:
 ```ts
-import { Controller, GET, Inject, BodyAsBufferInterceptor } from "@typeix/resty";
+import { Controller, GET, Inject, BodyAsBufferInterceptor, addRequestInterceptor } from "@typeix/resty";
 import { IncomingMessage, ServerResponse } from "http";
 
 @Controller({
@@ -109,10 +109,10 @@ import { IncomingMessage, ServerResponse } from "http";
 })
 export class CustomerController {
 
-  @Inject() response: ServerResponse;  
+  @Inject() response: ServerResponse;
   @Inject() request: IncomingMessage;
   @Inject() customerService: CustomerService;
-    
+
   @GET()
   findAll() {
     return this.customerService.findAll();
@@ -121,7 +121,7 @@ export class CustomerController {
   @POST()
   @addRequestInterceptor(BodyAsBufferInterceptor)
   create(@Inject() body: Buffer) {
-    const entity = JSON.parse(body.toString());  
+    const entity = JSON.parse(body.toString());
     return this.customerService.create(entity);
   }
 }
@@ -130,6 +130,35 @@ Resty provides decorators for standard HTTP methods:
 `@GET()`, `@POST()`, `@PUT()`, `@DELETE()`, `@PATCH()`, `@OPTIONS()`, `@HEAD()`, `@TRACE()` and `@CONNECT()`. <br />
 In addition `@OnError("*")` defines route for a custom error handler on any route that handles all of them.
 Resty supports custom error handlers on any route, you just need to define witch matches.
+
+## Error Handling
+Throw `RouterError` to answer with a specific status code. The nearest `@OnError()` route handles it; `"*"` matches
+every route of the controller.
+
+```ts
+import {Controller, GET, Inject, OnError, PathParam, RouterError} from "@typeix/resty";
+
+@Controller({path: "/customers"})
+export class CustomerController {
+
+  @GET("/<id>")
+  findById(@PathParam("id") id: string) {
+    const customer = this.customerService.find(id);
+    if (!customer) {
+      throw new RouterError(`Customer ${id} not found`, 404);
+    }
+    return customer;
+  }
+
+  @OnError("*")
+  onError(@Inject() error: RouterError) {
+    return {message: error.getMessage(), statusCode: error.getCode()};
+  }
+}
+```
+
+An error handler on a more specific path wins over `"*"`. Without a controller level handler, the router's global
+`onError("(.*)")` handler answers.
 
 ## Path Params
 Resty supports any regex patterns in defining routes including name capturing regexes as path params which are unsupported in javascript.
@@ -161,10 +190,32 @@ export class CustomerController {
 ```
 As you can see above you can define custom name capturing as path params, however you don't necessary need to define name capturing to use regex.
 
+## Resolved Route
+`@ResolvedRoute()` injects the matched route, including captured params, headers, URL and method. It is useful for
+cross-cutting logic that should not hard-code the path:
+
+```ts
+import {Controller, GET, ResolvedRoute, IResolvedRoute} from "@typeix/resty";
+
+@Controller({path: "/customers"})
+export class CustomerController {
+  @ResolvedRoute() private route: IResolvedRoute;
+
+  @GET("/<id:(\\d+)>")
+  findById() {
+    return {
+      id: this.route.params.id,
+      method: this.route.method,
+      path: this.route.path
+    };
+  }
+}
+```
+
 ## Status code and Headers
 Changing status codes can easily be done via low level node.js api, or you can simply create custom DI method interceptors for that.
 ```ts
-import { Controller, GET, Inject, BodyAsBufferInterceptor } from "@typeix/resty";
+import { Controller, GET, Inject, BodyAsBufferInterceptor, addRequestInterceptor } from "@typeix/resty";
 import { IncomingMessage, ServerResponse } from "http";
 
 @Controller({
@@ -172,7 +223,7 @@ import { IncomingMessage, ServerResponse } from "http";
 })
 export class CustomerController {
 
-  @Inject() response: ServerResponse;  
+  @Inject() response: ServerResponse;
   @Inject() request: IncomingMessage;
   @Inject() customerService: CustomerService;
 
@@ -184,6 +235,22 @@ export class CustomerController {
     const result = this.customerService.create(entity);
     this.response.writeHead(200, { "Content-Type" : "text/plain" });
     return result;
+  }
+}
+```
+
+For a simple content type override, use `@Produces`. It is a method interceptor that sets the `Content-Type` header
+without any low-level response code:
+
+```ts
+import {Controller, GET, Produces} from "@typeix/resty";
+
+@Controller({path: "/customers"})
+export class CustomerController {
+  @GET()
+  @Produces("application/xml")
+  findAll() {
+    return "<customers/>";
   }
 }
 ```

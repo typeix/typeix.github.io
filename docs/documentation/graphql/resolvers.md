@@ -3,255 +3,192 @@ template: main.html
 title: GraphQL - Resolvers
 ---
 # Resolvers
-Resolvers are like rest controllers but they provide mapping to graphql operations: query, mutation into data.
-Big difference is that in REST you invoke for example 5 rest resource to do create,read,update,delete operations where in graphql
-we can execute 5 different operations on same graphql request resource.
 
-## Queries  
-Queries are used to fetch data and are meant to be read only operations, inside query operation we can implement custom filters.
-We need to use `@Resolver` decorator so that type-graphql can recognize that current class is resolver type.
+Resolvers map GraphQL operations to application data. In REST you often call several resources to read, create,
+update and delete; a GraphQL request can execute several of those operations against one endpoint.
 
+## Queries
 
-````ts
-import {Inject, Injectable} from "@typeix/resty";
-import {Query, Resolver} from "type-graphql";
-import {UserService} from "~/services/user.service";
+`@Resolver()` marks a resolver class. `@Query()` marks a read operation. The type thunk is required whenever the
+return type is a list, a promise or an erased type:
+
+```ts
+import {Injectable} from "@typeix/resty";
+import {Resolver, Query} from "@typeix/resty-graphql";
 import {User} from "~/data/user.entity";
+import {UserService} from "~/services/user.service";
 
 @Injectable()
-@Resolver(User)
+@Resolver(() => User)
 export class UserResolver {
   @Inject() private userService: UserService;
 
-  @Query(()=> [User])
+  @Query(() => [User])
   users(): Array<User> {
     return this.userService.find();
   }
 }
-````
-Resolvers need's to be referenced to schema builder and to graphql custom controller so that typeix dependency injecton can 
-create UserResolver object and deliver it to graphql request, as it's provided example in quick-start we use create provider 
-on service to create schema on application startup time.
-````ts
-@CreateProvider({
-  provide: "GraphqlConfigSchema",
-  useFactory: async () => {
-    return await buildSchema({
-      resolvers: [UserResolver],
-      container: ({context}) => context.container
-    });
-  },
-  providers: []
-})
-````
-and we provide provider info to controller so resty create those objects on request:
-````ts
-@Controller({
-  path: "/graphql",
-  providers: [UserResolver],
-  interceptors: []
-})
-````
-## Arguments
-Usually, queries have some arguments - it might be the id of a resource, a search phrase or pagination settings. 
-TypeGraphQL allows you to define arguments in two ways.
+```
 
-Using `@Arg()` decorator we can inject value, we need to provide argument name and options if nullable or defaultValue for example.
-````ts
-@Injectable()
-@Resolver(User)
-export class UserResolver {
+The resolver must be registered in a module `providers` (or `controllers`, see below) so it is part of the module
+graph that `pipeGraphQL` scans.
 
-  @Inject() private userService: UserService;
-  @Inject() private logger: Logger;
+## Field resolvers
 
-  @Query(()=> [User])
-  users(
-    @Arg("firstName", { nullable: true }) firstName: string
-  ): Array<User> {
-    this.logger.debug(`Injected argument: ${firstName}`);
-    return this.userService.findByName(firstName);
-  }
-}
-````
-Or we can simpy define argument type and inject argument type itself:
+`@ResolveField()` extends an object type field. It is the natural place for a relation or a computed value:
+
 ```ts
-@ArgsType()
-export class GetUserArgs {
-  @Field({ nullable: true }) firstName?: string;
-  @Field({ nullable: true }) lastName?: string;
-  @Field({ nullable: true }) age?: number;
+@Resolver(() => User)
+export class UserResolver {
+  @Inject() private permissionService: PermissionService;
+
+  @ResolveField(() => [Permission])
+  permissions(@Parent() user: User): Array<Permission> {
+    return this.permissionService.find(user);
+  }
 }
 ```
-Now we can simply reference argument type in query using `@Args()` decorator and with destructuring syntax 
-we gain access to single arguments as variables.
-````ts
-@Injectable()
-@Resolver(User)
-export class UserResolver {
 
-  @Inject() private userService: UserService;
-  @Inject() private logger: Logger;
+The `@Resolver(() => User)` thunk tells the schema builder which object type the field belongs to. Without it,
+`@ResolveField` has no target type.
 
-  @Query(()=> [User])
-  users(@Args() {firstName, lastName, age}: GetUserArgs): Array<User> {
-    this.logger.debug(`Injected argument: ${firstName}`);
-    return this.userService.findByName(firstName);
-  }
+## Arguments
+
+There are three forms of `@Args()`:
+
+```ts
+// one named argument
+@Query(() => User)
+user(@Args("id") id: string) {}
+
+// one named argument with options
+@Query(() => [User])
+users(@Args({name: "firstName", nullable: true}) firstName?: string) {}
+
+// flatten an @InputType into arguments
+@Mutation(() => User)
+create(@Args() input: CreateUserInput) {}
+```
+
+Use an explicit type when the parameter type is erased:
+
+```ts
+@Query(() => User)
+find(@Args("id", () => String) id: string) {}
+```
+
+## Execution values
+
+| Decorator | Value |
+|---|---|
+| `@Parent()` | the object returned by the parent resolver |
+| `@Context()` | the per request context, including `injector`, `request` and `response` |
+| `@Info()` | the GraphQL resolve info |
+
+```ts
+@Query(() => [Book])
+books(@Context() context: any) {
+  return context.loaders.books.load();
 }
-````
+```
+
+## Dependency injection
+
+- Resolvers are resolved per resolver from the module that declares them, so a resolver declared in an imported
+  module is created from that module's injector.
+- Constructor and property injection work as usual.
+- A handler parameter without a GraphQL decorator is injected, not bound to an argument:
+
+```ts
+@Query(() => Book)
+book(@Args("id") id: string, service: BookService) {   // service is injected
+  return service.find(id);
+}
+```
+
+### `providers` versus `controllers`
+
+resty instantiates every module `providers` entry **at boot**, before any request exists. That has two effects:
+
+- A resolver declared in `providers` is constructed once at boot even when its scope is `"request"`, so its
+  constructor must not depend on request state.
+- Injecting `IncomingMessage`/`ServerResponse` into a resolver declared in `providers` fails during `pipeServer`
+  with `No provider IncomingMessage`.
+
+Declare the resolver in `controllers` instead when it has to inject the request. Controllers are created lazily, so the
+request is available, and resty's router ignores them because they have no `@Controller` decorator.
+
+```ts
+@Module({providers: [], controllers: [RequestAwareResolver]})
+```
+
+Request injection only works for request scope; a `"singleton"` resolver declared in `controllers` is not in the
+module injector and is rejected. The portable way to reach the request is always `@Context()`.
+
+## Resolver scope
+
+Resolvers default to **request scope**, which matches resty controllers: a fresh instance per HTTP request, created
+from a child injector that is destroyed on `response.finish`.
+
+```ts
+@Resolver()                                    // request scope, the default
+class BooksResolver {}
+
+@Resolver(undefined, {scope: "singleton"})     // one instance per process
+class TaxonomyResolver {}
+```
+
+| | `"request"` (default) | `"singleton"` |
+|---|---|---|
+| Instance | new per HTTP request | once, from the module injector |
+| Injected services | module scoped, shared | module scoped, shared |
+| Cost | one child injector per module per request | none after boot |
+| Per request state | safe | must never be stored |
+
+Only the resolver is per request, not the graph. A resolver that fans out over many items is still one instance for
+that operation, so a `@ResolveField` called per list item does not allocate per item.
+
+## Context
+
+The context is created per request:
+
+```ts
+await pipeGraphQL(server, Application, {
+  contextFactory: injector => ({loaders: createLoaders(), user: undefined, injector})
+});
+```
+
+`injector`, `request` and `response` are added when the returned object does not define them. Use `@Context()` to read
+it, which is the natural place for per-request dataloaders.
 
 ## Interceptors
-With power of typeix dependency injection we can implement interceptors which are working with any method as long as object is created
-with Injector. Interceptors can be used to implement any custom logic and it can change result or behavior of method, for example
-Logging, Authorization.
 
-In following example we are going to implement logger Interceptor:
-````ts
-import {createMethodInterceptor, Inject, Injectable, Interceptor, Logger, Method} from "@typeix/resty";
+Method interceptors from `@typeix/di` work on resolver methods exactly as they do on any other provider method. This is
+useful for logging, authorization or result shaping:
+
+```ts
+import {createMethodInterceptor, Inject, Injectable, Interceptor, Method} from "@typeix/resty";
 
 @Injectable()
 class LoggerInterceptor implements Interceptor {
   @Inject() private logger: Logger;
 
   async invoke(method: Method): Promise<any> {
-    let result = await method.invoke();
-    this.logger.debug([
-      `Injected arguments: ${this.prettyPrint(method.methodArgs)}`,
-      `Result ${this.prettyPrint(result)}`,
-      `With decorator args: ${this.prettyPrint(method.decoratorArgs)}`
-    ].join("\n"));
+    const result = await method.invoke();
+    this.logger.debug({args: method.methodArgs, result});
     return result;
   }
-
-  private prettyPrint(value: any): string {
-    return JSON.stringify(value, null, " ");
-  }
 }
 
-export function LogOutput(value) {
-  return createMethodInterceptor(LogOutput, LoggerInterceptor, {value});
+export function LogOutput(message: string) {
+  return createMethodInterceptor(LogOutput, LoggerInterceptor, {message});
 }
-````
-And now we can use interceptor in our resolvers by using custom defined `@LogOutput()` decorator.
-````ts
-import {Inject, Injectable} from "@typeix/resty";
-import {Arg, Query, Resolver} from "type-graphql";
-import {UserService} from "~/services/user.service";
-import {User} from "~/data/user.entity";
-import {LogOutput} from "~/controllers/graphql/logger.interceptor";
+```
 
-@Injectable()
-@Resolver(User)
-export class UserResolver {
-
-  @Inject() private userService: UserService;
-
-  @Query(()=> [User])
-  @LogOutput("Logging UserResolver Output")
-  users(@Args() {firstName, lastName, age}: GetUserArgs): Array<User> {
-    return this.userService.findByName(firstName);
-  }
+```ts
+@Query(() => [User])
+@LogOutput("Logging UserResolver.users")
+users(): Array<User> {
+  return this.userService.find();
 }
-````
-Example Log that is printed out is:
-````text
-[1649358777779] DEBUG (): Injected arguments: [
- null
-]
-Result [
- {
-  "permissions": [],
-  "id": 1,
-  "firstName": "John",
-  "lastName": "Doe",
-  "age": 30
- },
- {
-  "permissions": [],
-  "id": 2,
-  "firstName": "Tifany",
-  "lastName": "Doe",
-  "age": 31
- }
-]
-With decorator args: {
- "value": "Logging UserResolver Output"
-}
-````
-## Field Resolvers
-Using `@FieldResolver()` provides you a way to extend current entity field with custom logic, for example we have database link,
-custom computed calculation like age from date of birth in User entity or to deliver permissions as lazy link
-
-In following example we can see how permissions are delivered as link to users, for each user it will invoke permissions 
-resolver to deliver permissions data to user.
-````ts
-import {Inject, Injectable, Logger} from "@typeix/resty";
-import {Arg, FieldResolver, Query, Resolver, Root} from "type-graphql";
-import {UserService} from "~/services/user.service";
-import {User} from "~/data/user.entity";
-import {LogOutput} from "~/controllers/graphql/logger.interceptor";
-import {PermissionService} from "~/services/permission.service";
-import {Permission} from "~/data/permission.entity";
-
-@Injectable()
-@Resolver(User)
-export class UserResolver {
-
-  @Inject() private userService: UserService;
-  @Inject() private permissionService: PermissionService;
-  @Inject() private logger: Logger;
-
-  @Query(()=> [User])
-  @LogOutput("Logging UserResolver.users")
-  users(
-    @Arg("firstName", { nullable: true }) firstName: string
-  ): Array<User> {
-    return this.userService.findByName(firstName);
-  }
-
-  @FieldResolver()
-  @LogOutput("Logging UserResolver.users.permissions")
-  permissions(@Root() user: User): Array<Permission> {
-    return this.permissionService.find(user);
-  }
-}
-````
-GraphQL Query that will deliver permissions nested to user and permissions by as separate grapql query
-````graphql
-query GetUsersAndPermissions {
-  users {
-    id,
-    firstName,
-    lastName,
-    age,
-    permissions {
-        id,
-        action
-    }
-  }
-  permissions {
-    id,
-    action
-  }
-}
-````
-And in User entity we need to create permissions link:
-````ts
-import {Field, ID, ObjectType} from "type-graphql";
-import {Permission} from "~/data/permission.entity";
-
-@ObjectType()
-export class User {
-
-  @Field(() => ID) id: number;
-
-  @Field() firstName: string;
-
-  @Field() lastName: string;
-
-  @Field() age: number;
-
-  @Field(() => [Permission]) permissions: Array<Permission> = [];
-}
-````
+```

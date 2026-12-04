@@ -43,7 +43,8 @@ should be taken into account when deciding whether to implement WebSockets.
 
 Typeix resty websocket implementation is a wrapper over [ws](https://www.npmjs.com/package/ws){:target="_blank"} node.js package.
 
-Resty fully supports integration with ws using `@typeix/resty-ws` wrapper library.
+Resty fully supports integration with ws using `@typeix/resty-ws` wrapper library. The package API, socket options and
+lifecycle are documented on the [`@typeix/resty-ws` package page](../../packages/resty-ws.md).
 You can find full example in [resty starters websockets repository](https://github.com/typeix/resty-starters/tree/master/websockets){:target="_blank"}.
 
 ## Installation
@@ -195,9 +196,12 @@ onUnexpectedResponse(
 ```
 
 ## Testing
-You can fully do integration test for your implementation of sockets.
+You can fully do integration test for your implementation of sockets. `pipeWebSocket` must run after `pipeServer`,
+because it reads the module injector stored on the root module class.
 ```ts
-import {createServer, IncomingMessage} from "http";
+import {createServer} from "http";
+import {pipeServer, RootModule} from "@typeix/resty";
+import {pipeWebSocket, WebSocket} from "@typeix/resty-ws";
 
 describe("WebSocket", () => {
   it("Integration test", async () => {
@@ -209,10 +213,10 @@ describe("WebSocket", () => {
     class WebSocketApplication {
 
     }
-    
+
     const server = createServer();
-    await pipeWebSocket(server, WebSocketApplication);
     await pipeServer(server, WebSocketApplication);
+    await pipeWebSocket(server, WebSocketApplication);
 
     return await new Promise((resolve) => {
       server.listen(0, () => {
@@ -224,7 +228,7 @@ describe("WebSocket", () => {
         });
         ws.on("open", () => ws.send(message));
         ws.on("message", data => messages.push(data.toString()));
-        
+
         setTimeout(() => {
           expect(messages).toContain(message);
           ws.terminate();

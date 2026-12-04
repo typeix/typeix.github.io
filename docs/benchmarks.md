@@ -6,8 +6,9 @@ hide:
   - toc
 ---
 # Benchmarks
-I'm personally not fun of micro benchmarks because applications can be optimized on multiple layers, however you can find
-results below.
+I'm personally not a fan of micro benchmarks because applications can be optimized on multiple layers. The numbers
+below are a historical 7.x comparison, kept for reference; run the benchmark repository on your own hardware and Node
+version before drawing conclusions about 9.x.
 
 
 * __Machine:__ Rayzen 7 3800x 8c/16t | docker linux x64 | 2 vCPU | 4GB RAM

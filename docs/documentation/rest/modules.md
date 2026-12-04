@@ -8,7 +8,7 @@ Each resty application needs to have only one `@RootModule` and it can have arbi
 `@Modules` which are imported at other modules or at root module definition.
 A module is a class annotated with a `@Module()` or `@RootModule()` decorator. 
 
-You can find about module package specifics in [`@typeix/modules`](/packages/typeix-modules) package.
+You can find about module package specifics in the [`@typeix/modules`](../../packages/modules.md) package.
 However Resty framework have extra module specifics which are implemented on top of `@typeix/modules`
 implementation.
 
@@ -83,14 +83,16 @@ export class AdminModule {
 ```
 Root Module Definition:
 ```ts
-import {Module} from "@typeix/resty";
+import {RootModule} from "@typeix/resty";
 import {AdminModule} from "./modules/admin/admin.module";
 
-@Module({
+@RootModule({
+  shared_providers: [],
+  controllers: [],
   imports: [AdminModule]
 })
 export class ApplicationModule {
-    
+
 }
 ```
 
@@ -118,14 +120,15 @@ We can as well share providers inside of root module, but keep in mind that chan
 that provider visible to all modules! <br />
 Root Module Definition:
 ```ts
-import {Module} from "@typeix/resty";
+import {RootModule} from "@typeix/resty";
 import {AdminService} from "./modules/admin/services/admin.service";
 
-@Module({
-  shared_providers: [AdminService]
+@RootModule({
+  shared_providers: [AdminService],
+  controllers: []
 })
 export class ApplicationModule {
-    
+
 }
 ```
 ## Module exporting
@@ -166,5 +169,5 @@ export class GuestModule {
 ```
 
 ## Dynamic modules
-Resty framework supports dynamic modules and controllers via resty routing, but we will tackle this 
-topic in routing documentation!
+Resty supports dynamic modules and controllers through resty routing. The low-level route rules and matching order
+are documented in the [`@typeix/router` package](../../packages/router.md#matching).

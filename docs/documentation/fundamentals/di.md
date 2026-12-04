@@ -57,6 +57,8 @@ augmented without defining an entirely new object.
 ## Implementation
 In order to create an object of some class you need to decorate class with  @Injectable and injection points via @Inject,
 then when creating an instance you need to provide DI what to construct and which providers to create.
+The complete API, injector scopes and provider types are documented in the
+[`@typeix/di` package reference](../../packages/di.md).
 ```typescript
 import {Injectable, Injector, Inject} from "@typeix/di";
 
@@ -128,7 +130,7 @@ interface IProvider {
 An interceptor pattern is a software design pattern that is used when software systems or frameworks want to offer a way
 to change, or augment, their usual processing cycle.
 ```ts
-import {Injectable, Injector, Inject, createMethodInterceptor} from "@typeix/di";
+import {Injectable, Injector, Inject, Interceptor, Method, createMethodInterceptor} from "@typeix/di";
 
 @Injectable()
 class LoggerInterceptor implements Interceptor {
@@ -137,7 +139,7 @@ class LoggerInterceptor implements Interceptor {
 
     async invoke(method: Method): Promise<any> {
         const result = await method.invoke();
-        this.logger.info(method.args.message, result);
+        this.logger.info(method.decoratorArgs.message, method.methodArgs, result);
         return result;
     }
 }

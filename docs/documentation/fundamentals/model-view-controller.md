@@ -157,8 +157,8 @@ export class TemplateEngineService {
 ## Controller
 In controllers, we need to use template engine service to compile and render template with custom data.
 ```ts
-import {Inject, Controller, GET, PathParam, ResolvedRoute, IResolvedRoute} from "@typeix/resty";
-import {TemplateEngineService} from "~/services/templating-engine.service";
+import {Inject, Controller, GET} from "@typeix/resty";
+import {TemplateEngineService} from "~/services/template.service";
 import {Render} from "~/interceptors/render.interceptor";
 
 @Controller({
@@ -190,7 +190,7 @@ import {
   Inject,
   Injectable, Interceptor, Method
 } from "@typeix/resty";
-import {TemplateEngineService} from "~/components/templating-engine.service";
+import {TemplateEngineService} from "~/services/template.service";
 
 @Injectable()
 export class RenderInterceptor implements Interceptor {
@@ -218,7 +218,7 @@ export function Render(value: string) {
 In following example you can see that Injecting TemplateEngineService is no longer required
 because we created custom decorator, and we decorated our controller action.
 ```ts
-import {Inject, Controller, GET, PathParam, ResolvedRoute, IResolvedRoute} from "@typeix/resty";
+import {Controller, GET} from "@typeix/resty";
 import {Render} from "~/interceptors/render.interceptor";
 
 @Controller({
@@ -228,10 +228,10 @@ export class HomeController {
 
   @GET()
   @Render("main")
-  async actionIndex(): Promise<Buffer> {
+  actionIndex() {
     return {
-      id,
-      name,
+      id: "NO_ID",
+      name: "this is home page",
       title: "Template engine with typeix"
     };
   }

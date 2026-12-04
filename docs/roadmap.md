@@ -6,20 +6,34 @@ hide:
   - toc
 ---
 # Roadmap
-In 2016 first Typeix version was born, however I never created proper documentation or advertise framework & tools.
-I'm currently working in my spare time to deliver new features, proper documentation, free video courses.
+In 2016 the first Typeix version was born. I never created proper documentation or advertised the framework, so I'm
+currently working in my spare time to deliver new features, proper documentation and free video courses.
 
-## Features
-* [7.5.0 CLI Tools](documentation/getting-started.md)
-* [8.x TypeORM](documentation/typeorm/rdbms.md) (Documentation only, it's fully compatible with TypeORM)
-* [8.x Mongo](documentation/typeorm/mongodb.md) (Documentation only, it's fully compatible with Mongoose for Typescript)
-* 8.x Redis (Documentation only, it's fully compatible with Redis for Typescript)
-* 8.x Kafka (Documentation only, it's fully compatible with Kafka for Typescript)
-* 8.x KeyCloak, JWT (Documentation only, it's fully compatible with Keycloack.js for Typescript)
-* [8.x GraphQL Adapter](documentation/graphql/quick-start.md) - (Documentation only, it's fully compatible with type-graphql for Typescript)
-* 8.x Configuration Management - (Documentation only)
-* 8.4.0 Websockets Integration
-* 8.5.0 Swagger Support
+## Current (9.x)
 
+* `@typeix/resty` 9 with async bootstrap, request scoped controllers and interceptors
+* [`@typeix/resty-graphql`](packages/resty-graphql.md) — code-first schema, query limits, error masking
+* [`@typeix/resty-swagger`](packages/resty-swagger.md) — OpenAPI 3.1 document and docs UI from the live routes
+* [`@typeix/resty-ws`](packages/resty-ws.md) — websocket controllers
+* [`@typeix/resty-socket-io`](packages/resty-socket-io.md) — Socket.IO controllers and middleware
+* [`@typeix/resty-aws-lambda`](packages/resty/aws-lambda-integration.md) — Lambda adapter
+* [`@typeix/cli`](packages/cli.md) and [`@typeix/schematics`](packages/schematics.md) — project scaffolding
+* Documentation for the core packages: DI, metadata, modules, router, logger, utils
 
-You can request feature via twitter or github, which can be voted and will be added as separate package.
+## Documentation only
+
+These integrations are not Typeix packages; they work with the framework as-is:
+
+* [TypeORM](documentation/typeorm/rdbms.md) — relational database
+* [MongoDB / Mongoose](documentation/typeorm/mongodb.md)
+* Redis, Kafka and Keycloak/JWT — use the corresponding TypeScript client with the module injector
+
+## Planned
+
+* GraphQL subscriptions over `graphql-ws`
+* GraphQL interfaces and unions
+* Custom GraphQL scalars as field types
+* STOMP adapter
+* Azure and GCP Lambda adapters
+
+You can request a feature via Twitter or GitHub; features that gather enough interest are added as separate packages.

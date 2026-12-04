@@ -4,10 +4,10 @@ title: Unit Testing
 ---
 
 # Unit testing
-What is unit testing ? It's a writen code that has a purpose to validate every 
-single unit of application software that actually preforms as designed.
+What is unit testing? It's written code that has a purpose to validate every
+single unit of application software that actually performs as designed.
 
-Let's take a look resty controller code:
+Let's take a look at a resty controller:
 ```ts
 @Controller({
   path: "/"
@@ -16,7 +16,7 @@ export class HomeController {
   @Inject() engine: TemplateEngine;
 
   @GET()
-  async actionIndex() : Promise<Buffer> {
+  async actionIndex(): Promise<Buffer> {
     return await this.engine.compileAndRender("home_id", {
       id: "NO_ID",
       name: "this is home page",
@@ -35,18 +35,19 @@ import {TemplateEngine} from "@app/components/templating-engine.service";
 describe("Home controller", () => {
   it("Should test index action", async () => {
     let templateMock = {
-      compileAndRender: () => {}
+      compileAndRender: jest.fn()
     };
-    const injector = Injector.createAndResolve(HomeController, [
+    const injector = await Injector.createAndResolve(HomeController, [
       {
         provide: TemplateEngine,
         useValue: templateMock
       }
     ]);
     const controller = injector.get(HomeController);
-    const templateSpy = jest.spyOn(templateMock, "compileAndRender");
+
     await controller.actionIndex();
-    expect(templateSpy).toHaveBeenCalledWith("home_id", {
+
+    expect(templateMock.compileAndRender).toHaveBeenCalledWith("home_id", {
       id: "NO_ID",
       name: "this is home page",
       title: "Home page example"
@@ -54,5 +55,6 @@ describe("Home controller", () => {
   });
 });
 ```
-In example, you can see that we actually ignore result because we are testing single unit
-`actionIndex` and it's behavior!
+
+Use `Injector.Sync.createAndResolve(HomeController, providers)` instead when the test does not need async providers.
+Either way, call `injector.destroy()` in `afterEach` if the test creates many injectors.

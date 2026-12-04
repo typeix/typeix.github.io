@@ -1,6 +1,6 @@
 ---
 template: main.html
-title: Unit Testing
+title: Testing
 ---
 # Testing
 Automated software testing revolutionizes the way we ensure the quality and reliability of software applications. 
@@ -37,3 +37,18 @@ user experience from start to finish.
 
 Typeix strives to promote best practices and include effective testing,
 typeix uses [jest](https://jestjs.io/) as default testing framework!
+
+## Testing a resty application
+
+Two helpers cover most cases without extra tooling:
+
+| Helper | Use it for |
+|---|---|
+| `Injector.createAndResolve(Class, providers)` | unit tests of a service, controller or interceptor |
+| `Injector.Sync.createAndResolve(Class, providers)` | the same, when no async provider is involved |
+| `fakeHttpServer(ApplicationModule, config?)` | integration tests through the real router and module graph |
+
+`fakeHttpServer` returns a `FakeServerApi` with one method per HTTP verb and a `FakeServerResponse` that exposes
+`getBody()`, `getStatusCode()` and the response headers. See [Unit testing](unit.md) and
+[Integration testing](integration.md) for complete examples.
+

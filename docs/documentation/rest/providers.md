@@ -5,10 +5,10 @@ title: Providers
 
 # Providers
 
-Dependencies are services or objects that a class needs to perform its function.x
-Providers are a fundamental concept in Typeix Dependency Injection, Typeix uses 
-[`@typeix/di`](/packages/typeix-di) package which is delivered and exported 
-directly with `@typeix/resty` package.
+Dependencies are services or objects that a class needs to perform its function.
+Providers are a fundamental concept in Typeix Dependency Injection. Typeix uses the
+[`@typeix/di`](../../packages/di.md) package, which is delivered and exported
+directly with the `@typeix/resty` package.
 
 
 Providers are basically classes decorated with `@Injectable()` decorator which are used by DI system to create those
@@ -47,15 +47,15 @@ created and injected at each controller request!
 ### Application
 In code below you can see application scope created services:
 ```ts
-import {Injectable, Module, Controller, Inject, GET} from "@typeix/resty";
+import {Injectable, RootModule, Controller, Inject, GET} from "@typeix/resty";
 
 @Controller({
   path: "/customers"
 })
 export class CustomerController {
-  
-  @Inject() customerService: CustomerService;  
-    
+
+  @Inject() customerService: CustomerService;
+
   @GET()
   findAll() {
     return "This action returns all customers";
@@ -74,12 +74,13 @@ export class CustomerService {
   }
 }
 
-@Module({
+@RootModule({
+  shared_providers: [],
   controllers: [CustomerController],
   providers: [CustomerService]
 })
 export class ApplicationModule {
-    
+
 }
 ```
 
@@ -90,7 +91,7 @@ cleaned up when response body is sent to client! So in that case you don't need 
 are pushing some data inside service context as long as they are not referenced to some live objects
 everything is automatically garbage collected.
 ```ts
-import {Injectable, Module, Controller, Inject, GET} from "@typeix/resty";
+import {Injectable, RootModule, Controller, Inject, GET} from "@typeix/resty";
 
 @Controller({
   path: "/customers",
@@ -106,7 +107,8 @@ export class CustomerController {
   }
 }
 
-@Module({
+@RootModule({
+  shared_providers: [],
   controllers: [CustomerController]
 })
 export class ApplicationModule {}
@@ -142,13 +144,13 @@ All parameter injections are method scoped, and only visible to actual method!
 Keep in mind that property injection points are delivered at object creation where
 parameters are delivered to method at actual method invocation.
 ```ts
-import {Controller} from "@typeix/resty";
+import {Controller, Inject} from "@typeix/resty";
 
 @Controller({
   path: "/customers"
 })
 export class CustomerController {
-    
+
   indexAction(@Inject() customerService: CustomerService) {
 
   }
@@ -222,9 +224,9 @@ export class AwesomeService {
 Shared providers are singletons, created once at bootstrap time and visible to all application modules!
 Shared provider is just a normal provider which is included in shared providers list
 at \@RootModule metadata definition. <br />
-You can read more about modules in [modules section](/documentation/modules).
+You can read more about modules in the [modules section](modules.md).
 ```ts
-import {RootModule, AwesomeService} from "@typeix/resty";
+import {Injectable, RootModule} from "@typeix/resty";
 
 @Injectable()
 export class AwesomeService {

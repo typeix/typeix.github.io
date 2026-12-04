@@ -3,20 +3,45 @@ template: main.html
 title: Packages Introduction
 ---
 # Introduction
-Typeix is Fast, unopinionated, minimalist framework for building efficient and scalable applications and libraries.
+Typeix is a fast, unopinionated, minimalist framework for building efficient and scalable applications and libraries.
 
-In 2016 inspired by Angular first version of typeix was born, which provides an application architecture to allow effortless 
-creation of highly testable, scalable, loosely coupled and easily maintainable applications.
-
+In 2016, inspired by Angular, the first version of Typeix was born, providing an application architecture that allows
+effortless creation of highly testable, scalable, loosely coupled and easily maintainable applications.
 
 ## Packages
-| Package                                               | Comment                              |
-| ----------------------                                | ------------------------------------ |
-| `@typeix/utils`                                       | :material-check: Helper library used by @typeix packages internally <br />but nobody stops you from using it :fontawesome-solid-smile: |
-| [`@typeix/metadata`](packages/metadata.md)     | :material-check: High level metadata processor api, you can create own decorators of all types,<br /> library takes care that all values are properly stored & inherited |
-| [`@typeix/di`](packages/di.md)                 | :material-check: Extensive Dependency Injector library inspired by Angular <br />which supports custom extensions and method interceptors |
-| [`@typeix/modules`](packages/modules.md)       | :material-check: Module definition library which comes with ModuleInjector and allows you to<br /> create modules  take care of imports, exports & module providers out of the box |
-| [`@typeix/router`](packages/router.md)         | :material-check: Low level server and routing api, which supports http, https, http2 servers<br /> and comes with dynamic routing options & custom error handlers on any route |
-| [`@typeix/logger`](packages/logger.md)         | :material-check: Wrapper around pino logger library |
-| [`@typeix/resty`](packages/resty.md)     | :material-check: High level REST server implementation |
-| [`@typeix/resty-aws-lambda`](packages/resty/aws-lambda-integration.md)  | :material-check: One line AWS Lambda integration with resty server |
+
+Every package ships its own API reference. The dependency graph is strict — each package only depends on the layer
+below it, so every one can be used on its own.
+
+| Package | Adds |
+|---|---|
+| [`@typeix/utils`](packages/utils.md) | Type predicates, `uuid`, `flatten`, `isEqual`. Zero dependencies. |
+| [`@typeix/metadata`](packages/metadata.md) | Decorator plumbing with namespaced keys, plus a cached, revision-validated scan of a class. |
+| [`@typeix/di`](packages/di.md) | Dependency injection: `@Injectable`, `@Inject`, injector hierarchy, interceptors. |
+| [`@typeix/modules`](packages/modules.md) | `@Module` / imports / exports and the module dependency graph. |
+| [`@typeix/router`](packages/router.md) | http / https / http2 routing with `<param>` captures and per-route error handlers. |
+| [`@typeix/logger`](packages/logger.md) | Pino wrapper with `debug` / `info` / … methods and `isLevelEnabled`. |
+| [`@typeix/resty`](packages/resty.md) | The framework itself: controllers, REST decorators, interceptors, `pipeServer`. |
+| [`@typeix/resty-ws`](packages/resty-ws.md) | WebSocket controllers (`@WebSocketController`) on the same injector. |
+| [`@typeix/resty-socket-io`](packages/resty-socket-io.md) | Socket.IO adapter for resty. |
+| [`@typeix/resty-swagger`](packages/resty-swagger.md) | OpenAPI 3.1 document generation and a docs UI, generated from the live routes. |
+| [`@typeix/resty-graphql`](packages/resty-graphql.md) | Code-first GraphQL schema, `pipeGraphQL`, resolver scoping, query limits. |
+| [`@typeix/resty-aws-lambda`](packages/resty/aws-lambda-integration.md) | Runs a resty application as a Lambda handler. |
+| [`@typeix/cli`](packages/cli.md) | Scaffolding and project maintenance. |
+| [`@typeix/schematics`](packages/schematics.md) | Angular-style generators used by the CLI. |
+
+## How the packages fit together
+
+```text
+      resty           resty-ws        resty-socket-io
+      resty-swagger   resty-graphql   resty-aws-lambda     cli   schematics
+           │               │                 │
+           └───────────────┴─────────────────┘
+                        router   modules   logger
+                             │        │
+                             └───── di ┘
+                                   │
+                                metadata
+                                   │
+                                 utils
+```
