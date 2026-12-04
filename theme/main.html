@@ -2,7 +2,7 @@
 {% block announce %}
 {{ super() }}
 <a href="{{ 'packages/' | url }}">
-  <strong>v9.0.0</strong> is out — GraphQL, OpenAPI 3.1 and WebSocket support, one package each.
+  <strong>v{{ config.extra.version }}</strong> is out — GraphQL query limits, multi-version OpenAPI docs, and a faster injector.
 </a>
 {% endblock %}
 {% block extrahead %}

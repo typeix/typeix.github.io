@@ -1,16 +1,51 @@
-name: ci
+name: docs
+
 on:
   push:
     branches:
       - master
       - main
+  pull_request:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+
+# mkdocs gh-deploy pushes the built site to the gh-pages branch.
+permissions:
+  contents: write
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-python@v2
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.x
-      - run: pip install mkdocs-material=="8.*" mkdocs-redirects=="1.*" mkdocs-minify-plugin=="0.*"
-      - run: mkdocs gh-deploy --force
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # extra.version in mkdocs.yml is the single source of truth; this fails
+      # if a template or a doc hard-codes a different release number.
+      - name: Check release version
+        run: python3 scripts/check_version.py
+
+      # Gate: a broken link, an unknown config key or a missing nav entry
+      # fails here instead of being published.
+      - name: Build (strict)
+        run: mkdocs build --strict
+
+      - name: Deploy to gh-pages
+        if: github.event_name == 'push'
+        run: mkdocs gh-deploy --force --no-history

@@ -1,0 +1,15 @@
+# Docs toolchain. Pinned exactly so CI and local builds match.
+#
+# mkdocs-material 9.5.x is required, not optional: mkdocs.yml loads the emoji
+# extension through `material.extensions.emoji.*`, which only exists from 9.4
+# onwards. Material 8 cannot resolve that tag and the build aborts while
+# parsing the config.
+mkdocs==1.5.3
+mkdocs-material==9.5.18
+mkdocs-redirects==1.2.2
+mkdocs-minify-plugin==0.8.0
+pymdown-extensions==10.4
+
+# Markdown 3.3 is the floor: 3.2.x calls the deprecated
+# importlib.metadata.entry_points().get(), which Python 3.12 removed.
+markdown>=3.3,<4

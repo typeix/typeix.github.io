@@ -90,6 +90,15 @@ plugins:
 
 # Customization
 extra:
+  # ---- release ----------------------------------------------------------
+  # Single source of truth for the version. Templates read it through
+  # `config.extra.version`; never write the number in theme/ or docs/ again.
+  # Anything data-driven below uses the "@version" token, substituted by the
+  # template that renders it.
+  version: "9.1.0"
+  engines:
+    node: "26"
+    typescript: "6"
   analytics:
     provider: google
     property: "G-CRNY5PJKJH" # "G-CRNY5PJKJH"
@@ -106,7 +115,7 @@ extra:
   # warnings; theme/home.html reads them through `config.extra.home`.
   home:
     hero:
-      eyebrow: "v9.0.0 · Node.js 26 · TypeScript 6"
+      # eyebrow is composed in theme/home.html from extra.version / extra.engines
       h1: "A framework that gets out of your way."
       description: >-
         Dependency injection, modules, routing and a request lifecycle built on
@@ -124,7 +133,7 @@ extra:
         label: "protocols: http, https, http2"
       - value: "0"
         label: "runtime deps in @typeix/utils"
-      - value: "9.0.0"
+      - value: "@version"
         label: "current release"
     features:
       - code: "DI"
@@ -304,6 +313,16 @@ nav:
           - "@typeix/utils": packages/utils.md
           - "@typeix/cli": packages/cli.md
           - "@typeix/schematics": packages/schematics.md
+
+  - Tutorials:
+      - Overview: tutorials/index.md
+      - REST API on Postgres: tutorials/api-typeorm-sql.md
+      - REST API on MongoDB: tutorials/api-typeorm-mongo.md
+      - Code-first GraphQL: tutorials/ts-graphql.md
+      - GraphQL over TypeORM: tutorials/graphql-typeorm-sql.md
+      - Rendered app with uploads: tutorials/web-app-file-upload.md
+      - WebSockets: tutorials/websockets.md
+      - Socket.IO: tutorials/webapp-socket-io.md
 
   - Benchmarks: benchmarks.md
   - Roadmap: roadmap.md

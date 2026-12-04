@@ -11,11 +11,11 @@ description: >-
 In 2016 the first Typeix version was born. I never created proper documentation or advertised the framework, so I'm
 currently working in my spare time to deliver new features, proper documentation and free video courses.
 
-## Current (9.x)
+## Current release
 
 * `@typeix/resty` 9 with async bootstrap, request scoped controllers and interceptors
 * [`@typeix/resty-graphql`](packages/resty-graphql.md) — code-first schema, query limits, error masking
-* [`@typeix/resty-swagger`](packages/resty-swagger.md) — OpenAPI 3.1 document and docs UI from the live routes
+* [`@typeix/resty-swagger`](packages/resty-swagger.md) — OpenAPI 3.1 document and docs UI, including multiple API versions
 * [`@typeix/resty-ws`](packages/resty-ws.md) — websocket controllers
 * [`@typeix/resty-socket-io`](packages/resty-socket-io.md) — Socket.IO controllers and middleware
 * [`@typeix/resty-aws-lambda`](packages/resty/aws-lambda-integration.md) — Lambda adapter

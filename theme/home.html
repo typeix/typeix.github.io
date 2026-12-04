@@ -7,7 +7,7 @@
   <section class="tx-hero">
     <div class="tx-wrap tx-hero__grid">
       <div class="tx-hero__copy">
-        <p class="tx-eyebrow"><span class="tx-dot" aria-hidden="true"></span>{{ home.hero.eyebrow }}</p>
+        <p class="tx-eyebrow"><span class="tx-dot" aria-hidden="true"></span>v{{ config.extra.version }} · Node.js {{ config.extra.engines.node }} · TypeScript {{ config.extra.engines.typescript }}</p>
         <h1 class="tx-h1">{{ home.hero.h1 }}</h1>
         <p class="tx-lede">{{ home.hero.description }}</p>
 
@@ -89,7 +89,8 @@
     <div class="tx-wrap tx-stats__grid">
       {% for item in home.stats %}
       <div class="tx-stat">
-        <div class="tx-stat__value">{{ item.value }}</div>
+        {# "@version" in mkdocs.yml resolves to extra.version here #}
+        <div class="tx-stat__value">{{ item.value | replace("@version", config.extra.version) }}</div>
         <div class="tx-stat__label">{{ item.label }}</div>
       </div>
       {% endfor %}
@@ -177,7 +178,7 @@
 
   <footer class="tx-foot">
     <div class="tx-wrap tx-foot__inner">
-      <span>MIT licensed · @typeix 9.0.0</span>
+      <span>MIT licensed · @typeix {{ config.extra.version }}</span>
       <span class="tx-foot__links">
         <a href="{{ config.repo_url }}" target="_blank" rel="noopener">GitHub</a>
         <a href="https://twitter.com/{{ config.extra.twitter }}" target="_blank" rel="noopener">Twitter</a>
