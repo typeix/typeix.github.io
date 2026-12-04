@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: GraphQL - Subscriptions
+description: >-
+  GraphQL subscriptions are not implemented in @typeix/resty-graphql yet: what the endpoint does and what to use instead.
 ---
 # Subscriptions
 

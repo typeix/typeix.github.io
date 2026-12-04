@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Model View Controller
+description: >-
+  Build an MVC app with resty: handlebars templates, a template service and a render interceptor.
 ---
 # Model View Controller
 The Model-View-Controller (MVC) is a widely used software architecture pattern that separates

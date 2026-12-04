@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: GraphQL - Mutations
+description: >-
+  GraphQL mutations in Typeix: input types, named arguments and the HTTP rules for executing a mutation.
 ---
 # Mutations
 

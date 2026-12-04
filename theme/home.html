@@ -12,9 +12,11 @@
         <p class="tx-lede">{{ home.hero.description }}</p>
 
         <div class="tx-install">
-          <span class="tx-install__prompt" aria-hidden="true">$</span>
-          <code id="tx-install">{{ home.hero.install }}</code>
-          <button class="tx-copy" type="button" data-tx-copy="#tx-install" aria-label="Copy install command">Copy</button>
+          <div class="tx-install__bar">
+            <span class="tx-install__title">bash</span>
+            <button class="tx-copy" type="button" data-tx-copy="#tx-install" aria-label="Copy commands">Copy</button>
+          </div>
+          <pre class="tx-install__body"><code id="tx-install">{% for cmd in home.hero.install %}<span class="tx-cmd">{{ cmd }}</span>{% endfor %}</code></pre>
         </div>
 
         <div class="tx-cta">
@@ -215,7 +217,11 @@
     button.addEventListener("click", function () {
       var target = document.querySelector(button.getAttribute("data-tx-copy"));
       if (!target || !navigator.clipboard) { return; }
-      navigator.clipboard.writeText(target.textContent.trim()).then(function () {
+      var lines = target.querySelectorAll(".tx-cmd");
+      var text = lines.length
+        ? Array.prototype.map.call(lines, function (line) { return line.textContent.trim(); }).join("\n")
+        : target.textContent.trim();
+      navigator.clipboard.writeText(text).then(function () {
         button.textContent = "Copied";
         button.classList.add("is-done");
         window.setTimeout(function () {

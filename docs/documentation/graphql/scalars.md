@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: GraphQL - Scalars
+description: >-
+  How Typeix maps TypeScript types to GraphQL scalars, plus the exported DateTime, Base64 and JSON scalars.
 ---
 # Scalars
 

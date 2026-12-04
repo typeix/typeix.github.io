@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Node.js Server Router for Typescript projects
+title: Router
+description: >-
+  The @typeix/router package: http, https and http2 routing, param captures, error handlers and route matching.
 ---
 
 # Router

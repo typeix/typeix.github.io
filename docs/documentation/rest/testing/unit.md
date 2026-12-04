@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Unit Testing
+description: >-
+  Unit test a resty controller by resolving it from an Injector with mocked providers.
 ---
 
 # Unit testing

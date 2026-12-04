@@ -2,13 +2,16 @@
 {% block announce %}
 {{ super() }}
 <a href="{{ 'packages/' | url }}">
-  <strong>v9.0.0</strong> is out — GraphQL, OpenAPI&nbsp;3.1 and WebSocket support, one package each.
+  <strong>v9.0.0</strong> is out — GraphQL, OpenAPI 3.1 and WebSocket support, one package each.
 </a>
 {% endblock %}
 {% block extrahead %}
 {{ super() }}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/main.8464ae1a.min.css' | url }}" />
+<link rel="stylesheet" href="{{ 'assets/stylesheets/shell.css' | url }}" />
 {% if page.is_homepage %}
 <link rel="stylesheet" href="{{ 'assets/stylesheets/home.css' | url }}">
+{% else %}
+<link rel="stylesheet" href="{{ 'assets/stylesheets/docs.css' | url }}">
 {% endif %}
 {% endblock %}

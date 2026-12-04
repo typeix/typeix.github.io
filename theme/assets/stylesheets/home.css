@@ -1,6 +1,8 @@
 /*
  * Homepage only (loaded by main.html when page.is_homepage).
  * Everything is scoped under .tx-home so nothing leaks into the docs pages.
+ * The page shell width (--tx-max, .md-grid) lives in shell.css, which is
+ * shared with the docs pages so the top navigation is identical everywhere.
  */
 
 .tx-home {
@@ -12,7 +14,6 @@
     --tx-accent: var(--md-primary-fg-color);
     --tx-accent-soft: rgba(229, 57, 53, 0.14);
     --tx-code-bg: #0d1117;
-    --tx-max: 76rem;
     color: var(--md-default-fg-color);
 }
 
@@ -25,7 +26,7 @@
     width: 100%;
     max-width: var(--tx-max);
     margin: 0 auto;
-    padding: 0 1.25rem;
+    padding: 0 0.8rem;
 }
 
 /* ---------- hero ---------- */
@@ -83,33 +84,61 @@
 }
 
 .tx-install {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    max-width: 23rem;
+    max-width: 26rem;
     margin-bottom: 1.6rem;
-    padding: 0.55rem 0.6rem 0.55rem 0.9rem;
+    overflow: hidden;
     background: var(--tx-code-bg);
     border: 1px solid var(--tx-border);
     border-radius: 0.5rem;
 }
 
-.tx-install__prompt {
-    font-family: var(--md-code-font-family, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-weight: 700;
-    color: var(--tx-accent);
+.tx-install__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.3rem 0.45rem 0.3rem 0.75rem;
+    background: rgba(255, 255, 255, 0.025);
+    border-bottom: 1px solid var(--tx-border);
 }
 
-.tx-install code {
-    flex: 1;
-    overflow-x: auto;
+.tx-install__title {
     font-family: var(--md-code-font-family, ui-monospace, SFMono-Regular, Menlo, monospace);
-    font-size: 0.78rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tx-muted);
+}
+
+.tx-install__body {
+    margin: 0;
+    padding: 0.75rem 0.85rem 0.85rem;
+    overflow-x: auto;
+    font-size: 0.76rem;
+    line-height: 1.85;
+}
+
+.tx-install__body code {
+    font-family: var(--md-code-font-family, ui-monospace, SFMono-Regular, Menlo, monospace);
     color: #e6edf3;
-    white-space: nowrap;
+    white-space: pre;
     background: none;
     border: 0;
     padding: 0;
+}
+
+/* each command on its own line, with a prompt that stays out of the
+   copied text because it is generated content, not DOM text */
+.tx-cmd {
+    display: block;
+}
+
+.tx-cmd::before {
+    content: "$";
+    margin-right: 0.55rem;
+    font-weight: 700;
+    color: var(--tx-accent);
+    user-select: none;
 }
 
 .tx-copy {

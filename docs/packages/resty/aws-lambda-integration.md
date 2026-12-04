@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Resty AWS Lambda Adapter
+title: AWS Lambda
+description: >-
+  Run a resty application as an AWS Lambda handler with @typeix/resty-aws-lambda and an API Gateway proxy.
 ---
 # Resty AWS Lambda Adapter
 

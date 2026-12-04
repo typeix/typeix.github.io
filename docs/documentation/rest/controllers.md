@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Controllers
+description: >-
+  Resty controllers in depth: routing, path params, request injection, status codes, headers, redirection and RouterError handling.
 ---
 # Controllers
 Controllers are responsible for handling incoming requests and returning responses to the client, 
@@ -13,9 +15,11 @@ In order to create a basic controller, we use classes and decorators.
 Decorators associate classes with required metadata.
 
 `@Controller(metadata: IControllerMetadata)` decorator,  is required to define a basic controller.
-`path` - actual routing path <br />
-`interceptors` - controller level request interceptors <br />
-`providers` - providers which are created on each request
+
+- `path` — actual routing path
+- `interceptors` — controller level request interceptors
+- `providers` — providers which are created on each request
+
 ```ts
 export interface IControllerMetadata {
     path: string;
@@ -53,7 +57,7 @@ a handler for a specific endpoint for HTTP requests.
 
 The endpoint corresponds to the HTTP request method (`GET` in this case) and the route path. 
 
-**What is the route path?** <br />
+### What is the route path?
 The route path for a handler is determined by concatenating the
 declared for the controller, and any path specified in the request decorator. 
 
@@ -97,8 +101,8 @@ Those are native node.js [request](https://nodejs.org/api/http.html#http_class_h
 [response](https://nodejs.org/api/http.html#http_class_http_serverresponse) objects.
 
 ## Resources
-Earlier, we defined an endpoint to fetch the customer resource (GET route). 
-We'll typically also want to provide an endpoint that creates new records. <br />
+Earlier, we defined an endpoint to fetch the customer resource (GET route).
+We'll typically also want to provide an endpoint that creates new records.
 For this, let's create the POST handler:
 ```ts
 import { Controller, GET, Inject, BodyAsBufferInterceptor, addRequestInterceptor } from "@typeix/resty";
@@ -126,8 +130,8 @@ export class CustomerController {
   }
 }
 ```
-Resty provides decorators for standard HTTP methods: 
-`@GET()`, `@POST()`, `@PUT()`, `@DELETE()`, `@PATCH()`, `@OPTIONS()`, `@HEAD()`, `@TRACE()` and `@CONNECT()`. <br />
+Resty provides decorators for standard HTTP methods:
+`@GET()`, `@POST()`, `@PUT()`, `@DELETE()`, `@PATCH()`, `@OPTIONS()`, `@HEAD()`, `@TRACE()` and `@CONNECT()`.
 In addition `@OnError("*")` defines route for a custom error handler on any route that handles all of them.
 Resty supports custom error handlers on any route, you just need to define witch matches.
 

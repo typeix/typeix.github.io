@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Testing
+description: >-
+  Testing Typeix applications with jest: unit testing through the injector and integration testing with fakeHttpServer.
 ---
 # Testing
 Automated software testing revolutionizes the way we ensure the quality and reliability of software applications. 

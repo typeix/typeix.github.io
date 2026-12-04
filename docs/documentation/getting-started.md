@@ -1,9 +1,24 @@
 ---
 template: main.html
 title: Getting started
+description: >-
+  Install the Typeix CLI, scaffold a TypeScript or JavaScript project and boot a resty application with pipeServer.
 ---
 
 # Getting started
+
+Typeix is a progressive Node.js framework for building server-side applications with TypeScript, or with JavaScript
+through Babel. An application is a graph of **modules**: each module declares the **controllers** that answer HTTP
+requests and the **providers** they depend on. Decorators attach that metadata, the injector builds the graph at boot,
+and `pipeServer` exposes it over HTTP.
+
+The framework is split into small packages, so you can take the whole stack or a single layer of it. `@typeix/utils`,
+`@typeix/metadata`, `@typeix/di` and `@typeix/router` have no dependency on the web framework and work in any project;
+the `@typeix/resty-*` packages add GraphQL, OpenAPI, WebSockets and Lambda on top of resty.
+
+This page scaffolds a project with the CLI, explains the files it generates, and shows the code that boots a server
+answering a single route. If you would rather add Typeix to an existing project, skip to [Bootstrap](#bootstrap) and
+install `@typeix/resty` directly.
 
 ## Prerequisites
 

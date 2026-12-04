@@ -1,6 +1,8 @@
 ---
 template: main.html 
 title: MongoDB with TypeORM integration
+description: >-
+  Use MongoDB with Typeix and resty through a DataSource provider, entities and repositories.
 ---
 
 # Mongodb

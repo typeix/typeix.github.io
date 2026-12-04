@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Utils for Typescript projects
+title: Utils
+description: >-
+  The @typeix/utils package: type predicates, uuid, flatten and isEqual, with zero runtime dependencies.
 ---
 # Utils
 

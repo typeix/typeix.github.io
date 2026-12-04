@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: GraphQL - Quick Start
+description: >-
+  Serve a code-first GraphQL endpoint from resty with @typeix/resty-graphql: object types, resolvers and pipeGraphQL.
 ---
 # GraphQL
 

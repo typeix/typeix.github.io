@@ -1,0 +1,65 @@
+{#-
+  Documentation page shell.
+
+  Adds a page header (breadcrumbs, lede, reading time) above the rendered
+  markdown. The H1 is taken from the rendered content so anchors and the hover
+  permalink keep working, and exactly one H1 is emitted per page.
+-#}
+{% if "material/tags" in config.plugins and tags %}
+  {% include "partials/tags.html" %}
+{% endif %}
+{% include "partials/actions.html" %}
+
+{% set has_h1 = "\x3ch1" in page.content %}
+{% if has_h1 %}
+  {% set head, rest = page.content.split("</h1>", 1) %}
+{% endif %}
+
+{% set crumbs = page.ancestors | reverse | list %}
+<div class="tx-doc-head">
+  {% if crumbs %}
+  <nav class="tx-crumbs" aria-label="Breadcrumb">
+    {% for crumb in crumbs %}
+      {% set label = crumb.title if crumb.title else page.title %}
+      {% set target = crumb.url %}
+      {% if not target and crumb.children %}
+        {% set target = crumb.children[0].url %}
+      {% endif %}
+      {%- if target %}
+      <a href="{{ target | url }}">{{ label }}</a>
+      {%- else %}
+      <span>{{ label }}</span>
+      {%- endif %}
+      {% if not loop.last %}<span class="tx-crumbs__sep" aria-hidden="true">{% include ".icons/material/chevron-right.svg" %}</span>{% endif %}
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  {% if has_h1 %}
+    {{ head }}</h1>
+  {% else %}
+    <h1>{{ page.title | d(config.site_name, true) }}</h1>
+  {% endif %}
+
+  {% if page.meta and page.meta.description %}
+    <p class="tx-doc-lede">{{ page.meta.description }}</p>
+  {% endif %}
+
+  <div class="tx-doc-meta">
+    <span class="tx-doc-meta__item">
+      {% include ".icons/material/clock-outline.svg" %}
+      {{ ((page.content | striptags | wordcount / 200) | round(0, "ceil") | int) or 1 }} min read
+    </span>
+    <a class="tx-doc-meta__item tx-doc-meta__link" href="{{ config.repo_url }}" target="_blank" rel="noopener">
+      {% include ".icons/fontawesome/brands/github.svg" %}
+      Source
+    </a>
+  </div>
+</div>
+
+<div class="tx-doc-body">
+  {% if has_h1 %}{{ rest }}{% else %}{{ page.content }}{% endif %}
+  {% include "partials/source-file.html" %}
+  {% include "partials/feedback.html" %}
+  {% include "partials/comments.html" %}
+</div>

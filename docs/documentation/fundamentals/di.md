@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Dependency Injection for Typescript projects
+description: >-
+  Why Typeix uses dependency injection, and what inversion of control buys you in testability, flexibility and maintainability.
 ---
 # Dependency Injection
 Dependency Injection (DI) is a design pattern used in software development to promote loose coupling and 
@@ -97,19 +99,20 @@ Injector.createAndResolve(ChildService, [
 
 | Decorator           | Info                                 |
 | ------------------- | ------------------------------------ |
-| `@Injectable()`     | specifies that Typeix can use this class in the DI system. <br /> decorators can be used on classes only. |
-| `@Inject()`         | specifies DI system, which object to provide when object is created, <br /> if there is no provider defined DI will throw error with explanation. |
-| `@AfterConstruct()` | specifies DI system, what to execute immediately after object is created. |
-| `@CreateProvider()` | decorator specifies DI system, to create new provider on injection point, <br /> this will create new object even if there is a provider defined in parent Injector. |
+| `@Injectable()`     | Specifies that Typeix can use this class in the DI system. Decorators can be used on classes only. |
+| `@Inject()`         | Specifies DI system, which object to provide when object is created. If there is no provider defined DI will throw error with explanation. |
+| `@AfterConstruct()` | Specifies DI system, what to execute immediately after object is created. |
+| `@CreateProvider()` | Specifies DI system, to create new provider on injection point. This will create new object even if there is a provider defined in parent Injector. |
 
 ## Provider Types
 There are three type of providers class, value and factory provider,
 functions inside providers array are converted to class providers.
 
-There are three types of providers in total: <br />
-`{provde, useClass}` is a class provider. <br />
-`{provde, useFactory}` is a factory provider.  <br />
-`{provde, useValue}` is a value provider. <br />
+There are three types of providers in total:
+
+- `{provide, useClass}` — a class provider
+- `{provide, useFactory}` — a factory provider
+- `{provide, useValue}` — a value provider
 
 Dependent `providers?: Array<Function | IProvider>` inside of provider
 (class and factory) are extra dependencies that are created before provider and

@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: GraphQL - Directives
+description: >-
+  GraphQL directives in Typeix: @deprecated, the built-in include and skip directives, and what is not supported.
 ---
 # Directives
 

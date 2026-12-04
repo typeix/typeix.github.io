@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: REST Node.js Server for Typescript projects
+title: Resty
+description: >-
+  The resty framework: controllers, REST decorators, interceptors, request injection and the async pipeServer bootstrap.
 ---
 # Resty
 Fast, unopinionated, minimalist REST framework for building efficient and scalable applications.

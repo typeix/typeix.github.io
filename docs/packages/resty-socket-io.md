@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Socket.IO with @typeix/resty-socket-io
+title: @typeix/resty-socket-io
+description: >-
+  The @typeix/resty-socket-io package: Socket.IO controllers, middleware and namespaces on the resty injector.
 ---
 # @typeix/resty-socket-io
 

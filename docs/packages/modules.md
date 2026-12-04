@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Application modules for Typescript projects
+title: Modules
+description: >-
+  The @typeix/modules package: @Module metadata, the module dependency graph, imports, exports and ModuleInjector.
 ---
 # Modules
 Package provides Modules API with Dependency Injection. A module is a class annotated with a `@Module()` decorator.
@@ -11,9 +13,8 @@ module dependency graph.
 Injector uses deep-tree left traversal algorithm to create application module instances,
 that means that deepest three objects are created first.
 
-Objects would be created in order  <br />
-A -> C -> E -> D -> B -> H -> I -> G -> F <br />
-if we illustrate that would look like:
+Objects would be created in order **A → C → E → D → B → H → I → G → F**.
+If we illustrate that would look like:
 ```text
        A       H
      /   \     |
@@ -37,10 +38,11 @@ npm i @typeix/modules @typeix/di --save
 npm i @types/node typescript --save-dev
 ```
 ## Decorators
-`@Module()` decorator contains metadata information of import modules, export providers and providers to be created. <br />
-`imports` - can only contain modules or module imports <br />
-`exports` - providers to be exported which are created or imported at module creation <br />
-`providers` - list of providers that are created at module creation
+`@Module()` decorator contains metadata information of import modules, export providers and providers to be created.
+
+- `imports` — can only contain modules or module imports
+- `exports` — providers to be exported which are created or imported at module creation
+- `providers` — list of providers that are created at module creation
 ```ts
 export interface IModuleMetadata {
   imports?: Array<Function | IProvider>;

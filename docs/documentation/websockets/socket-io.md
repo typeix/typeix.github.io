@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Using Socket.IO over WebSockets
+description: >-
+  Socket.IO controllers in resty: namespaces, middleware, per-connection instances and pipeWebSocket.
 ---
 # Socket.IO
 

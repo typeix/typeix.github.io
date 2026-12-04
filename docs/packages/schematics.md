@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Typeix Schematics
+title: Schematics
+description: >-
+  The @typeix/schematics generators behind the Typeix CLI: application, module, controller, service and more.
 ---
 # Schematics
 

@@ -4,6 +4,8 @@ title: Typeix Roadmap
 hide:
   - navigation
   - toc
+description: >-
+  What shipped in @typeix 9 and what is planned next: GraphQL subscriptions, interfaces and unions, custom scalars, STOMP and more Lambda adapters.
 ---
 # Roadmap
 In 2016 the first Typeix version was born. I never created proper documentation or advertised the framework, so I'm

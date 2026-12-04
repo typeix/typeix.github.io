@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Integration Testing
+description: >-
+  Integration test a resty application against the real router with fakeHttpServer and FakeServerApi.
 ---
 
 # Integration testing

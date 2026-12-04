@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Packages Introduction
+title: Packages
+description: >-
+  @typeix is 14 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, WebSockets and Lambda.
 ---
 # Introduction
 Typeix is a fast, unopinionated, minimalist framework for building efficient and scalable applications and libraries.

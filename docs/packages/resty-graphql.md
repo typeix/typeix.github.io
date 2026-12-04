@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: GraphQL with @typeix/resty-graphql
+title: @typeix/resty-graphql
+description: >-
+  The @typeix/resty-graphql package: code-first schema generation, resolver scoping, query limits and error masking.
 ---
 # @typeix/resty-graphql
 

@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: STOMP over WebSockets
+description: >-
+  STOMP is not built into Typeix: the supported websocket transports and how to use a broker instead.
 ---
 # STOMP
 

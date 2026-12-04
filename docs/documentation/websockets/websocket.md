@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Using websockets over http or https server
+description: >-
+  WebSocket controllers in resty: @WebSocketController, @Subscribe, event arguments, socket options and lifecycle.
 ---
 # Websockets
 WebSockets provide a communication protocol that allows for real-time, bidirectional communication between 

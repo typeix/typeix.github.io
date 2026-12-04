@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: GraphQL - Resolvers
+description: >-
+  GraphQL resolvers in Typeix: @Query, @ResolveField, @Args, @Context, dependency injection and resolver scope.
 ---
 # Resolvers
 

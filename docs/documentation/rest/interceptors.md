@@ -1,14 +1,15 @@
 ---
 template: main.html
 title: Interceptors
+description: >-
+  Request and dependency injection interceptors in resty: control execution, catch exceptions and transform results.
 ---
 # Interceptors
-What is interceptor? <br />
-Interceptor is a class annotated with `@Injectable` which have access to intercepted methods, 
-it can control execution, catch exceptions, bind extra logic and transform data that are returned 
-in original method.
+An interceptor is a class annotated with `@Injectable` which has access to intercepted methods.
+It can control execution, catch exceptions, bind extra logic and transform the data returned
+by the original method.
 
-Typeix support two type of interceptors, a request interceptor and dependency injection interceptor. <br />
+Typeix supports two kinds of interceptors: request interceptors and dependency injection interceptors.
 
 ## Request
 Request interceptors are implemented in resty framework package and thy can be used only with resty.

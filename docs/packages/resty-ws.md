@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: WebSockets with @typeix/resty-ws
+title: @typeix/resty-ws
+description: >-
+  The @typeix/resty-ws package: WebSocket controllers on the resty injector, with socket options and per-connection instances.
 ---
 # @typeix/resty-ws
 

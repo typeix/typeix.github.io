@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: OpenAPI / Swagger with @typeix/resty-swagger
+title: @typeix/resty-swagger
+description: >-
+  The @typeix/resty-swagger package: an OpenAPI 3.1 document generated from the live routes, plus a documentation UI.
 ---
 # @typeix/resty-swagger
 

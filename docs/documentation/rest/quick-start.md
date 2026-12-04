@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Resty - Quick Start
+description: >-
+  Create a resty project with the Typeix CLI and boot a REST API: modules, controllers, providers and pipeServer.
 ---
 
 # Resty

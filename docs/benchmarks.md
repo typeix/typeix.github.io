@@ -4,6 +4,8 @@ title: Typeix Benchmarks
 hide:
   - navigation
   - toc
+description: >-
+  Historical benchmark results for Typeix and comparable Node.js frameworks, with a note on why micro benchmarks mislead.
 ---
 # Benchmarks
 I'm personally not a fan of micro benchmarks because applications can be optimized on multiple layers. The numbers

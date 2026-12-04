@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: GraphQL - Unions & Enums
+description: >-
+  Register a TypeScript enum as a GraphQL enum with EnumType, and model union-like results with an object type.
 ---
 # Unions and enums
 

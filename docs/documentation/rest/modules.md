@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: Modules
+description: >-
+  Organise a resty application into root and feature modules with controllers, shared providers and imports.
 ---
 
 # Modules
@@ -116,8 +118,8 @@ export class AdminModule {
     
 }
 ```
-We can as well share providers inside of root module, but keep in mind that change is actually making 
-that provider visible to all modules! <br />
+We can as well share providers inside of root module, but keep in mind that change is actually making
+that provider visible to all modules!
 Root Module Definition:
 ```ts
 import {RootModule} from "@typeix/resty";
@@ -132,7 +134,7 @@ export class ApplicationModule {
 }
 ```
 ## Module exporting
-It's possible to share providers by importing and exporting providers from modules.  <br />
+It's possible to share providers by importing and exporting providers from modules.
 Providers that must be exported to other modules needs to be defined in `exports` metadata
 inside of module metadata.
 ```ts
@@ -150,7 +152,7 @@ export class AdminModule {
 }
 ```
 Once module exports providers that wants to export, module that imports `GuestModule` must define
-`imports` or modules to be imported! <br />
+`imports` or modules to be imported!
 If you want that same service is re-exported it's possible to re-export by defining provider exports to
 imported module!
 ```ts

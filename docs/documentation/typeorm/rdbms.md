@@ -1,6 +1,8 @@
 ---
 template: main.html 
 title: SQL with TypeORM integration
+description: >-
+  Connect TypeORM to resty: DataSource providers, entities, repositories and transactions for relational databases.
 ---
 # Relational Databases (RDBMS)
 Relational databases are a type of database management system (DBMS) that organize and store data in tables, 

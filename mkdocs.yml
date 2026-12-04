@@ -26,9 +26,19 @@ theme:
   # Default values, taken from mkdocs_theme.yml
   language: en
   features:
+    - navigation.footer
     - navigation.indexes
     - navigation.tabs
     - navigation.tabs.sticky
+    - navigation.top
+    - navigation.tracking
+    - content.code.annotate
+    - content.code.copy
+    - content.tabs.link
+    - content.tooltips
+    - search.highlight
+    - search.suggest
+    - toc.follow
   palette:
     - scheme: slate
       primary: red
@@ -102,7 +112,11 @@ extra:
         Dependency injection, modules, routing and a request lifecycle built on
         decorators. Ship a REST API, a GraphQL endpoint or a Lambda handler from
         one module graph, without glue code.
-      install: "npm i @typeix/resty"
+      install:
+        - npm i -g @typeix/cli
+        - typeix new project-name
+        - cd project-name
+        - typeix start --watch
     stats:
       - value: "14"
         label: "packages, one dependency graph"
@@ -237,7 +251,11 @@ nav:
   - Documentation:
       - Getting Started: documentation/getting-started.md
       - Fundamentals:
+          - Decorators and Metadata: documentation/fundamentals/decorators-and-metadata.md
           - Dependency Injection: documentation/fundamentals/di.md
+          - Providers and Scopes: documentation/fundamentals/providers-and-scopes.md
+          - Modules and the Dependency Graph: documentation/fundamentals/modules-and-dependency-graph.md
+          - Request Lifecycle: documentation/fundamentals/request-lifecycle.md
           - Model View Controller: documentation/fundamentals/model-view-controller.md
 
       - Resty:

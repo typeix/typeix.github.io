@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Metadata decorators for Typescript projects
+title: Metadata
+description: >-
+  The @typeix/metadata package: decorator factories, reflection helpers, metadata caching and invalidation.
 ---
 # Metadata
 With the introduction of Classes in TypeScript and ES6, there now exist certain scenarios that require additional
@@ -92,8 +94,8 @@ export interface IMetadata {
     designReturn?: any;
 }
 ```
-All metadata for target can be requested via `getAllMetadataForTarget` function, which returns list of metadata. <br />
-eg.:
+All metadata for target can be requested via `getAllMetadataForTarget` function, which returns list of metadata.
+For example:
 ```js
 [
     {

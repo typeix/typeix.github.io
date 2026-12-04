@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Typeix CLI
+title: CLI
+description: >-
+  The Typeix CLI: scaffold a project, generate code, build, run and inspect a Typeix application.
 ---
 # CLI
 

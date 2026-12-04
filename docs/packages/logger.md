@@ -1,6 +1,8 @@
 ---
 template: main.html
-title: Logger for Typescript projects
+title: Logger
+description: >-
+  The @typeix/logger package: a pino wrapper with level control, isLevelEnabled and development configuration.
 ---
 
 # Logger

@@ -1,6 +1,8 @@
 ---
 template: main.html
 title: GraphQL - types and fields
+description: >-
+  GraphQL types in Typeix: @ObjectType, @InputType, @Field, scalars, nullability, lists and type thunks.
 ---
 # Types and fields
 

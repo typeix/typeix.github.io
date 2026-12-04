@@ -1,6 +1,8 @@
 ---
 template: main.html 
 title: Providers
+description: >-
+  Application and request scoped providers in resty: @Injectable, @Inject, @CreateProvider and provider types.
 ---
 
 # Providers
@@ -19,10 +21,11 @@ created at application bootstrap!
 There are three type of providers class, value and factory provider, functions inside providers array are converted to
 class providers.
 
-There are three types of providers in total: <br />
-`{provde, useClass}` is a class provider. <br />
-`{provde, useFactory}` is a factory provider.  <br />
-`{provde, useValue}` is a value provider. <br />
+There are three types of providers in total:
+
+- `{provide, useClass}` — a class provider
+- `{provide, useFactory}` — a factory provider
+- `{provide, useValue}` — a value provider
 
 Dependent `providers?: Array<Function | IProvider>` inside of provider
 (class and factory) are extra dependencies that are created before provider and delivered as dependencies to provider
@@ -223,7 +226,7 @@ export class AwesomeService {
 ## Shared Providers
 Shared providers are singletons, created once at bootstrap time and visible to all application modules!
 Shared provider is just a normal provider which is included in shared providers list
-at \@RootModule metadata definition. <br />
+at `@RootModule` metadata definition.
 You can read more about modules in the [modules section](modules.md).
 ```ts
 import {Injectable, RootModule} from "@typeix/resty";
