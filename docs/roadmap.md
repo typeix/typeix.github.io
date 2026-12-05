@@ -16,6 +16,7 @@ currently working in my spare time to deliver new features, proper documentation
 * `@typeix/resty` 9 with async bootstrap, request scoped controllers and interceptors
 * [`@typeix/resty-graphql`](packages/resty-graphql.md) — code-first schema, query limits, error masking
 * [`@typeix/resty-swagger`](packages/resty-swagger.md) — OpenAPI 3.1 document and docs UI, including multiple API versions
+* [`@typeix/resty-security`](packages/resty-security.md) — identity and access rules, password login, tokens and a dependency-free JWT verifier
 * [`@typeix/resty-ws`](packages/resty-ws.md) — websocket controllers
 * [`@typeix/resty-socket-io`](packages/resty-socket-io.md) — Socket.IO controllers and middleware
 * [`@typeix/resty-aws-lambda`](packages/resty/aws-lambda-integration.md) — Lambda adapter

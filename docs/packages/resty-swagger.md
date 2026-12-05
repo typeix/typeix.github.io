@@ -14,7 +14,7 @@ router, and document generation never mutates decorator metadata used by depende
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.1.0`
+- `@typeix/resty` `^9.2.0`
 
 ## Install
 

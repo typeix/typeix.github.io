@@ -13,7 +13,7 @@ destroyed once the connection is closed or stale. The implementation is a wrappe
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.1.0`
+- `@typeix/resty` `^9.2.0`
 - `ws` as a peer dependency
 
 ## Installing

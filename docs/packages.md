@@ -2,7 +2,7 @@
 template: main.html
 title: Packages
 description: >-
-  @typeix is 14 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, WebSockets and Lambda.
+  @typeix is 15 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, security, WebSockets and Lambda.
 ---
 # Introduction
 Typeix is a fast, unopinionated, minimalist framework for building efficient and scalable applications and libraries.
@@ -28,6 +28,7 @@ below it, so every one can be used on its own.
 | [`@typeix/resty-socket-io`](packages/resty-socket-io.md) | Socket.IO adapter for resty. |
 | [`@typeix/resty-swagger`](packages/resty-swagger.md) | OpenAPI 3.1 document generation and a docs UI, generated from the live routes. |
 | [`@typeix/resty-graphql`](packages/resty-graphql.md) | Code-first GraphQL schema, `pipeGraphQL`, resolver scoping, query limits. |
+| [`@typeix/resty-security`](packages/resty-security.md) | Identity and access rules: one guard chain over every route, login, tokens and JWT. |
 | [`@typeix/resty-aws-lambda`](packages/resty/aws-lambda-integration.md) | Runs a resty application as a Lambda handler. |
 | [`@typeix/cli`](packages/cli.md) | Scaffolding and project maintenance. |
 | [`@typeix/schematics`](packages/schematics.md) | Angular-style generators used by the CLI. |
@@ -36,7 +37,8 @@ below it, so every one can be used on its own.
 
 ```text
       resty           resty-ws        resty-socket-io
-      resty-swagger   resty-graphql   resty-aws-lambda     cli   schematics
+      resty-swagger   resty-graphql   resty-security
+      resty-aws-lambda                cli   schematics
            │               │                 │
            └───────────────┴─────────────────┘
                         router   modules   logger

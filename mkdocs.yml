@@ -102,7 +102,7 @@ extra:
   # `config.extra.version`; never write the number in theme/ or docs/ again.
   # Anything data-driven below uses the "@version" token, substituted by the
   # template that renders it.
-  version: "9.1.0"
+  version: "9.2.0"
   engines:
     node: "26"
     typescript: "6"
@@ -134,7 +134,7 @@ extra:
         - cd project-name
         - typeix start --watch
     stats:
-      - value: "14"
+      - value: "15"
         label: "packages, one dependency graph"
       - value: "3"
         label: "protocols: http, https, http2"
@@ -163,6 +163,10 @@ extra:
         title: "OpenAPI 3.1"
         description: "The document is generated from the routes the router registered, so it cannot drift from your API."
         link: packages/resty-swagger/
+      - code: "SEC"
+        title: "Identity and access rules"
+        description: "One guard chain over every route, with declarative rules parsed at boot. Password login, tokens and JWT included."
+        link: packages/resty-security/
       - code: "WS"
         title: "WebSockets and Lambda"
         description: "WebSocket and Socket.IO controllers share the injector. The Lambda adapter reuses the app between invocations."
@@ -304,6 +308,16 @@ nav:
           - Socket.IO: documentation/websockets/socket-io.md
           - STOMP: documentation/websockets/stomp.md
 
+      - Security:
+          - Quick Start: documentation/security/quick-start.md
+          - Rules: documentation/security/rules.md
+          - Authenticator: documentation/security/authenticator.md
+          - Credentials: documentation/security/credentials.md
+          - JWT: documentation/security/jwt.md
+          - Method Rules: documentation/security/method-rules.md
+          - Protecting Endpoints: documentation/security/protecting-endpoints.md
+          - Testing: documentation/security/testing.md
+
       - Packages:
           - Overview: packages.md
           - "@typeix/resty": packages/resty.md
@@ -311,6 +325,7 @@ nav:
           - "@typeix/resty-socket-io": packages/resty-socket-io.md
           - "@typeix/resty-swagger": packages/resty-swagger.md
           - "@typeix/resty-graphql": packages/resty-graphql.md
+          - "@typeix/resty-security": packages/resty-security.md
           - "@typeix/resty-aws-lambda": packages/resty/aws-lambda-integration.md
           - "@typeix/metadata": packages/metadata.md
           - "@typeix/di": packages/di.md
