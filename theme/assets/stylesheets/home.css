@@ -17,9 +17,33 @@
     color: var(--md-default-fg-color);
 }
 
-/* The landing page replaces the article and its sidebars entirely. */
-.md-main {
+/* The landing page replaces the article area entirely.
+ *
+ * Desktop: `.md-main` holds only the article and the two sidebars here, so
+ * hiding it removes the whole block and leaves no gap under the hero.
+ *
+ * Below 76.25em Material turns `.md-sidebar--primary` into the mobile drawer:
+ * it stays in the flow, is pushed off-canvas with `left: -12.1rem`, and is
+ * revealed when the burger is toggled by `transform: translateX(12.1rem)`.
+ * A `display: none` on it cannot be undone by a transform, which is what made
+ * the burger open an empty drawer, so below that breakpoint `.md-main` and the
+ * sidebar must stay visible. Only the article and the toc are hidden.
+ */
+@media screen and (min-width: 76.25em) {
+    .md-main {
+        display: none;
+    }
+}
+
+.md-content,
+.md-sidebar--secondary {
     display: none;
+}
+
+/* With the article and both sidebars hidden, the grid would still contribute
+   its own top margin and leave an empty strip above the footer. */
+.md-main__inner {
+    margin-top: 0;
 }
 
 .tx-wrap {
