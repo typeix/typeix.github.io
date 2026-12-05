@@ -126,7 +126,7 @@ await hasher.verify("secret", stored);         // timingSafeEqual
 | `blockSize` | `8` | scrypt `r` |
 | `parallelisation` | `1` | scrypt `p` |
 | `keyLength` | `64` | derived key length in bytes |
-| `saltLength` | `32` | per-hash random salt |
+| `saltLength` | `16` | per-hash random salt, in bytes |
 
 The parameters travel **inside** the stored hash, so raising the cost later does not invalidate existing hashes —
 verification uses the parameters that were used to create it. A malformed hash is a rejected verification, not an

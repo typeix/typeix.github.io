@@ -216,4 +216,5 @@ for both patterns.
 | [`@typeix/resty-socket-io`](resty-socket-io.md) | Socket.IO adapter |
 | [`@typeix/resty-swagger`](resty-swagger.md) | OpenAPI document and docs UI |
 | [`@typeix/resty-graphql`](resty-graphql.md) | GraphQL endpoint |
+| [`@typeix/resty-security`](resty-security.md) | identity and access rules as one guard chain |
 | [`@typeix/resty-aws-lambda`](resty/aws-lambda-integration.md) | Lambda handler |

@@ -104,7 +104,7 @@ A closed grammar, parsed once at boot. An unknown function is a startup error, n
 | `deny()` | none | `false` | the explicit fallback; an unmatched request is denied anyway |
 | `identified()` | none | authenticated? | `false` for the guest identity, even on an open route |
 | `guest()` | none | anonymous? | the exact inverse of `identified()` |
-| `inGrant('A','B')` | one or more strings | any role held | each argument gets the `ROLE_` prefix unless it already has one |
+| `inGrant('A','B')` | one or more strings | any role held | the `ROLE_` prefix is always added, so write the bare role name: `inGrant('ADMIN')` checks `ROLE_ADMIN`, and `inGrant('ROLE_ADMIN')` checks `ROLE_ROLE_ADMIN` |
 | `inAnyGrant('A','B')` | one or more strings | any role held | same as `inGrant`; the name documents intent |
 | `may('a:b')` | one or more strings | any permission held | compared as written, no prefix |
 | `mayAny('a:b')` | one or more strings | any permission held | same as `may` |

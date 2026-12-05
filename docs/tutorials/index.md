@@ -18,7 +18,7 @@ through the stack, and why the code is written the way it is.
 Every starter is deliberately small. There is no generated CRUD layer and no hidden abstraction:
 you can read the whole application in a few minutes, then extend it.
 
-## The seven starters
+## The eight starters
 
 | Starter | Surface | Concepts covered |
 |---|---|---|
@@ -29,10 +29,11 @@ you can read the whole application in a few minutes, then extend it.
 | [Server-rendered app with uploads](web-app-file-upload.md) | HTML + multipart | Handlebar rendering, streaming file upload, custom route rules, response caching, controller-level error handling |
 | [WebSockets](websockets.md) | HTTP + WebSocket | `@WebSocketController`, subscriptions, socket injection |
 | [Socket.IO](webapp-socket-io.md) | HTTP + Socket.IO | `@SocketIOController`, event subscriptions, middleware hooks |
+| [Securing a REST API](api-resty-security.md) | REST + OpenAPI | One rule list over every route, JWT and Basic login, custom checkers, tenant isolation, `@Guard` / `@GuardResult`, request-scoped identity |
 
 ## Common anatomy
 
-All seven share one bootstrapping shape, which is the single most important pattern to internalise:
+All eight share one bootstrapping shape, which is the single most important pattern to internalise:
 
 ```ts
 import {pipeServer} from "@typeix/resty";
@@ -91,7 +92,7 @@ docker compose down              # keep volumes
 docker compose down -v           # drop the schema and start clean
 ```
 
-Only three starters need a database. The remaining four start with no external service:
+Only two starters need a database. The remaining six start with no external service:
 
 ```shell
 cd resty-starters/ts-graphql && npm install && npm run start
@@ -113,7 +114,7 @@ cd resty-starters/ts-graphql && npm install && npm run start
 | `npm test` | Jest, unit and in-process integration tests |
 | `npm run test:e2e` | Jest with `test/jest-e2e.json` |
 
-The starters pin the framework at `^9.1.0` and require Node `^26.0.0`; each `tsconfig.json`
+The starters pin the framework at `^9.2.0` and require Node `^26.0.0`; each `tsconfig.json`
 enables `experimentalDecorators` and `emitDecoratorMetadata`, which every decorator in this
 section depends on.
 
@@ -147,3 +148,5 @@ on port `0` avoids fixed ports in CI.
   type-graphql concepts one by one.
 * Building something user-facing: [Server-rendered app with uploads](web-app-file-upload.md) shows
   the parts of the framework that are not JSON APIs.
+* Building something authenticated: [Securing a REST API](api-resty-security.md) puts every security feature
+  behind a real route — one rule list, JWT and Basic login, tenant isolation and method guards.

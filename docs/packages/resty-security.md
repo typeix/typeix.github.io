@@ -225,7 +225,7 @@ guard chain share one object.
 | `createGuardChain(config, authenticator?)` | function | build a chain for a caller-owned authenticator |
 | `createSecurityProviders(config, sharedTokens?)` | function | what the decorator uses internally |
 | `GuardChain` | class | the interceptor; also usable without the decorator |
-| `GuardBuilder`, `buildGuards`, `createGuardBuilder` | rules | the rule list and its builder |
+| `GuardBuilder`, `buildGuards` | rules | the rule list and its builder |
 | `@Guard`, `@GuardResult`, `@Open`, `@CurrentIdentity` | decorators | method rules and identity injection |
 | `DefaultAuthenticator` | class | holds the checkers; first non-null answer wins |
 | `LoginChecker`, `TokenChecker` | classes | built-in credential checkers |

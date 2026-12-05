@@ -345,6 +345,7 @@ nav:
       - Rendered app with uploads: tutorials/web-app-file-upload.md
       - WebSockets: tutorials/websockets.md
       - Socket.IO: tutorials/webapp-socket-io.md
+      - Securing a REST API: tutorials/api-resty-security.md
 
   - Benchmarks: benchmarks.md
   - Roadmap: roadmap.md
