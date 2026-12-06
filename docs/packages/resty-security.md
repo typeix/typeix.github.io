@@ -21,7 +21,7 @@ instead of letting a request through.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.3.1`
+- `@typeix/resty` `^9.4.0`
 
 ## Install
 
@@ -200,6 +200,8 @@ guard chain share one object.
 | `challengeMessage` | `string` | `Unauthorized` | body message for `401` |
 | `denialMessage` | `string` | `Forbidden` | body message for `403` |
 | `guestFactory` | `(request) => Identity` | – | build the guest identity, e.g. to attach request attributes |
+| `cors` | `CorsConfig` | – | cross-origin policy; also registers the preflight rule. See [CORS and CSRF](../documentation/security/cors-and-csrf.md) |
+| `csrf` | `CsrfConfig` | – | double-submit token plus `Origin`/`Referer` check |
 
 `SecurityOptions` — what `GuardChain` takes directly, and what `createGuardChain` builds:
 
@@ -213,6 +215,8 @@ guard chain share one object.
 | `challengeMessage` | `string` | `Unauthorized` | `401` body message |
 | `denialMessage` | `string` | `Forbidden` | `403` body message |
 | `guestFactory` | `(request) => Identity` | – | build the guest identity |
+| `cors` | `CorsConfig` | – | cross-origin policy written by the chain |
+| `csrf` | `CsrfConfig` | – | forgery policy checked before the identity is resolved |
 
 ## Exports
 
@@ -235,6 +239,10 @@ guard chain share one object.
 | `PasswordHasher`, `ScryptPasswordHasher` | class | password hashing interface and scrypt implementation |
 | `IDENTITY`, `IDENTITY_CONTEXT`, `IdentityContext` | tokens | read the identity from a service |
 | `JwtVerifier`, `JwtError`, `JwtTokenChecker`, `signJwt` | class / function | the JWT adapter |
+| `CorsConfig`, `corsHeaders`, `allowsOrigin`, `DEFAULT_CORS_METHODS`, `DEFAULT_CORS_HEADERS` | types / functions | cross-origin policy |
+| `CsrfConfig`, `CsrfCookieConfig`, `CsrfVerdict`, `verifyCsrf`, `originAllowed`, `csrfTokenOf`, `csrfCookieHeader`, `DEFAULT_CSRF_METHODS` | types / functions | forgery policy |
+| `parseCookies`, `serializeCookie`, `CookieOptions`, `appendVary` | functions / type | cookie and header helpers, no dependency |
+| `CorsPreflightRule`, `answerPreflight` | class / function | the `OPTIONS` rule registered on the router |
 
 ## Guides
 
@@ -248,6 +256,7 @@ The package page is the map. Each topic has a guide:
 | [Credentials](../documentation/security/credentials.md) | login, tokens, custom checkers, identity stores, password hashing |
 | [JWT](../documentation/security/jwt.md) | verification policy, claims, issuing tokens, algorithm confusion |
 | [Method rules](../documentation/security/method-rules.md) | `@Guard`, `@GuardResult`, `@Open`, `@CurrentIdentity` |
+| [CORS and CSRF](../documentation/security/cors-and-csrf.md) | `cors` and `csrf` options, preflight, the client-side token flow |
 | [Protecting every endpoint](../documentation/security/protecting-endpoints.md) | docs, GraphQL, websockets and the request pipeline |
 | [Testing](../documentation/security/testing.md) | rules without a server, secured endpoints over real http |
 

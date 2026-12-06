@@ -179,5 +179,6 @@ arguments, so every `@PathParam` becomes `undefined`.
 ## Next
 
 - [Rules](rules.md) — the expression language both decorators use
+- [CORS and CSRF](cors-and-csrf.md) — cross-origin access and forgery protection
 - [Protecting every endpoint](protecting-endpoints.md) — reading the identity outside a handler
 - [Testing](testing.md) — asserting a method denial

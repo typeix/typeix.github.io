@@ -12,7 +12,7 @@ from a child injector, and that instance is destroyed when the connection closes
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.3.1`
+- `@typeix/resty` `^9.4.0`
 - `socket.io` as a peer dependency
 
 ## Installing

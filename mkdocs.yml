@@ -102,7 +102,7 @@ extra:
   # `config.extra.version`; never write the number in theme/ or docs/ again.
   # Anything data-driven below uses the "@version" token, substituted by the
   # template that renders it.
-  version: "9.3.1"
+  version: "9.4.0"
   engines:
     node: "26"
     typescript: "6"
@@ -316,6 +316,7 @@ nav:
           - Credentials: documentation/security/credentials.md
           - JWT: documentation/security/jwt.md
           - Method Rules: documentation/security/method-rules.md
+          - CORS and CSRF: documentation/security/cors-and-csrf.md
           - Protecting Endpoints: documentation/security/protecting-endpoints.md
           - Testing: documentation/security/testing.md
 

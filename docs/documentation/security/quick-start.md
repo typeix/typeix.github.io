@@ -178,8 +178,36 @@ authenticator: (store: UsersStore, authenticator: DefaultAuthenticator) => authe
 
 See [Credentials](credentials.md) for API keys, custom checkers and JWT.
 
+## A browser on another origin
+
+Two more options cover the browser cases, and both are declared in the same place:
+
+```ts
+@SecurityConfiguration({
+  /** which origins may read a response, and the preflight that decides it */
+  cors: {origins: ["https://app.example.com"], credentials: true},
+  /** the token a state-changing request must echo back */
+  csrf: {cookie: {name: "csrf", secure: true, sameSite: "none"}},
+  guards: guards => guards.anyRequest("identified()")
+})
+```
+
+```ts
+/** the client: read the cookie, echo it in the header */
+await fetch("http://localhost:3000/articles", {
+  method: "POST",
+  credentials: "include",
+  headers: {"content-type": "application/json", "x-csrf-token": csrfToken()},
+  body: JSON.stringify({title: "hello"})
+});
+```
+
+`cors` alone is enough for a token-authenticated API; `csrf` is what protects a cookie-authenticated one. See
+[CORS and CSRF](cors-and-csrf.md) for the preflight, the origin check and the troubleshooting table.
+
 ## Next
 
 - [Rules](rules.md) — patterns, ordering and the complete expression reference
 - [The authenticator](authenticator.md) — the four declaration forms and where their arguments come from
+- [CORS and CSRF](cors-and-csrf.md) — cross-origin access and the double-submit token, with the client-side code
 - [Protecting every endpoint](protecting-endpoints.md) — `/docs`, `/graphql` and websockets

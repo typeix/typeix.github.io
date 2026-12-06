@@ -109,6 +109,12 @@ class LiveController {
 Treat this as application logic: there is no route rule protecting a websocket message, so the check belongs at the
 top of the handler, before any side effect.
 
+## Cross-origin callers
+
+A SPA on another origin needs the `cors` option, and if it authenticates with a cookie it also needs `csrf`. Both are
+declared on `@SecurityConfiguration` and apply to every route above, including `/docs` and `/graphql`. See
+[CORS and CSRF](cors-and-csrf.md).
+
 ## Reading the identity
 
 ### In a handler
