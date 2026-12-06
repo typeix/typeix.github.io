@@ -146,8 +146,11 @@ export class UserResolver {
 * `@Resolver(() => User)` associates the class with the `User` type. The thunk defers the lookup, so
   a resolver and its type can reference each other without a circular import at decoration time.
 * `@Query(() => [User])` produces `users(firstName: String): [User!]!`.
-* `@Args` describes one argument; `type: String` is needed because the parameter type alone is not
-  available at runtime, and `nullable: true` turns the argument into an optional one.
+* `@Args` describes one argument. `type: String` mirrors the declared parameter type, which
+  `emitDecoratorMetadata` supplies anyway — the binder falls back to the reflected `paramType` when
+  `type` is omitted, so on a scalar argument it is documentation rather than a requirement. What
+  *is* required is `type` for anything reflection cannot express. `nullable: true` is what makes the
+  argument optional.
 * `@Parent` receives the object the parent query resolved — here, the `User` whose permissions are
   being asked for. This is how a field resolver avoids the resolver having to know where the parent
   came from.
@@ -288,8 +291,10 @@ The sibling starter [GraphQL over TypeORM](graphql-typeorm-sql.md) shows the alt
     `id: number` property therefore maps to `Float!`. Declare ids as `number` and accept `Float`, or
     expose them as `String` with an explicit field type. Do not reach for `@Field(() => ID)`.
 
-* **Resolvers must be providers.** Putting a resolver in `controllers` compiles and boots but the
-  schema stays empty.
+* **Register the resolver on a module.** `scanResolversFromInjector` collects from both `providers`
+  and `controllers`, so either list puts the resolver in the schema; this starter uses `providers`
+  because a resolver is not a route. Verified by declaring a resolver in each list and printing the
+  schema — both queries appeared.
 * **`@Field()` alone is not enough for arrays, promises or unions** — see the thunk table above.
 * **Every field is non-null by default.** A resolver that returns `null` for a non-null field
   produces an execution error, not an empty field. Mark the nullable ones explicitly.

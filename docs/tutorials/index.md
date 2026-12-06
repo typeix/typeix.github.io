@@ -2,9 +2,9 @@
 template: main.html
 title: Tutorials
 description: >-
-  Deep dives into seven complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
-  code-first GraphQL, OpenAPI documentation, server-side rendering with file uploads, and WebSocket
-  or Socket.IO controllers.
+  Deep dives into nine complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
+  code-first GraphQL, OpenAPI documentation, server-side rendering with file uploads, WebSocket or
+  Socket.IO controllers, a security chain, and a full chat application on STOMP.
 ---
 
 # Tutorials
@@ -18,7 +18,7 @@ through the stack, and why the code is written the way it is.
 Every starter is deliberately small. There is no generated CRUD layer and no hidden abstraction:
 you can read the whole application in a few minutes, then extend it.
 
-## The eight starters
+## The nine starters
 
 | Starter | Surface | Concepts covered |
 |---|---|---|
@@ -30,10 +30,11 @@ you can read the whole application in a few minutes, then extend it.
 | [WebSockets](websockets.md) | HTTP + WebSocket | `@WebSocketController`, subscriptions, socket injection |
 | [Socket.IO](webapp-socket-io.md) | HTTP + Socket.IO | `@SocketIOController`, event subscriptions, middleware hooks |
 | [Securing a REST API](api-resty-security.md) | REST + OpenAPI | One rule list over every route, JWT and Basic login, custom checkers, tenant isolation, `@Guard` / `@GuardResult`, request-scoped identity |
+| [Chat system](chat-system.md) | REST + HTML + STOMP | One policy gate behind three transports, per-connection socket controllers, store-then-publish ordering, broker relay, sixteen ES modules |
 
 ## Common anatomy
 
-All eight share one bootstrapping shape, which is the single most important pattern to internalise:
+All nine share one bootstrapping shape, which is the single most important pattern to internalise:
 
 ```ts
 import {pipeServer} from "@typeix/resty";
@@ -43,7 +44,8 @@ async function bootstrap() {
   const server = createServer();
   await pipeServer(server, AppModule);   // 1. builds the injector, registers routes
   await pipeGraphQL(server, AppModule);  // 2. optional: attach more protocols
-  await pipeSwagger(server, AppModule);  //    to the same module graph
+  await pipeStomp(server, AppModule);    //    to the same module graph
+  await pipeSwagger(server, AppModule);
   server.listen(8080);
 }
 ```
@@ -51,9 +53,9 @@ async function bootstrap() {
 1. `pipeServer` resolves the module graph, instantiates providers, attaches the router and
    registers every route a controller declares. It stores the module injector on the root module
    class.
-2. `pipeGraphQL`, `pipeSwagger` and `pipeWebSocket` read that stored injector. They must therefore
-   run **after** `pipeServer`, and they reuse the same providers rather than constructing a second
-   application.
+2. `pipeGraphQL`, `pipeStomp`, `pipeSwagger` and `pipeWebSocket` read that stored injector. They must
+   therefore run **after** `pipeServer`, and they reuse the same providers rather than constructing a
+   second application.
 
 That ordering is the reason a GraphQL resolver and a REST controller can share the same
 `UserService` instance, and why the OpenAPI document is generated from the routes the router
