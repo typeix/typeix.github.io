@@ -146,8 +146,8 @@ on port `0` avoids fixed ports in CI.
 
 * New to the framework: [REST API on Postgres](api-typeorm-sql.md) covers modules, providers,
   controllers, interceptors and tests in one application.
-* Coming from NestJS with a GraphQL codebase: [Code-first GraphQL](ts-graphql.md) maps the
-  type-graphql concepts one by one.
+* Serving GraphQL: [Code-first GraphQL](ts-graphql.md) builds a schema from decorators and runs it
+  beside REST on one module graph.
 * Building something user-facing: [Server-rendered app with uploads](web-app-file-upload.md) shows
   the parts of the framework that are not JSON APIs.
 * Building something authenticated: [Securing a REST API](api-resty-security.md) puts every security feature

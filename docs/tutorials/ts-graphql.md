@@ -15,9 +15,6 @@ This starter runs a GraphQL endpoint and two REST endpoints from the same module
 same services. It is the smallest application that shows how `@typeix/resty-graphql` differs from
 the controller-based world: a resolver is **not** a controller, and a field is **not** a route.
 
-It replaces an earlier type-graphql implementation, so the
-[migration table](#migrating-from-type-graphql) at the end maps the old API onto the new one.
-
 ## Project layout
 
 ```text
@@ -300,19 +297,5 @@ The sibling starter [GraphQL over TypeORM](graphql-typeorm-sql.md) shows the alt
   produces an execution error, not an empty field. Mark the nullable ones explicitly.
 * **Decorator order does not matter**, but both decorator families must be applied to the same
   property if you want both protocols to see it.
-
-## Migrating from type-graphql
-
-| type-graphql | `@typeix/resty-graphql` |
-|---|---|
-| `@Resolver(User)` | `@Resolver(() => User)` |
-| `@FieldResolver()` + `@Root()` | `@ResolveField(() => Type)` + `@Parent()` |
-| `@Arg("firstName", {nullable: true})` | `@Args({name: "firstName", type: String, nullable: true})` |
-| `@Field(() => ID)` | `@Field()` on a `number` (maps to `Float`) |
-| `GraphQLController` + `buildSchema` | `pipeGraphQL` after `pipeServer` |
-
-The resolver still injects services, still returns entities, and the schema is still generated from
-decorators — what disappears is the controller that hosted `buildSchema` and the separate schema
-file.
 
 Next: [GraphQL over TypeORM](graphql-typeorm-sql.md) puts this schema on a database.
