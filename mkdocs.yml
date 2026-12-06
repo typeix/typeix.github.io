@@ -109,14 +109,9 @@ extra:
   analytics:
     provider: google
     property: "G-CRNY5PJKJH" # "G-CRNY5PJKJH"
-  twitter: typeixframework
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/typeix
-    - icon: fontawesome/brands/twitter
-      link: https://twitter.com/typeixframework
-    - icon: fontawesome/brands/linkedin
-      link: https://www.linkedin.com/in/igorivanoviczg
 
   # Homepage content. Kept under `extra` so MkDocs accepts the keys without
   # warnings; theme/home.html reads them through `config.extra.home`.
