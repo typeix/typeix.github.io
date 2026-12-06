@@ -2,7 +2,7 @@
 template: main.html
 title: Packages
 description: >-
-  @typeix is 15 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, security, WebSockets and Lambda.
+  @typeix is 16 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, security, WebSockets, STOMP and Lambda.
 ---
 # Introduction
 Typeix is a fast, unopinionated, minimalist framework for building efficient and scalable applications and libraries.
@@ -26,6 +26,7 @@ below it, so every one can be used on its own.
 | [`@typeix/resty`](packages/resty.md) | The framework itself: controllers, REST decorators, interceptors, `pipeServer`. |
 | [`@typeix/resty-ws`](packages/resty-ws.md) | WebSocket controllers (`@WebSocketController`) on the same injector. |
 | [`@typeix/resty-socket-io`](packages/resty-socket-io.md) | Socket.IO adapter for resty. |
+| [`@typeix/resty-stomp`](documentation/websockets/stomp.md) | STOMP 1.2 over WebSockets, in process or relayed to a broker. |
 | [`@typeix/resty-swagger`](packages/resty-swagger.md) | OpenAPI 3.1 document generation and a docs UI, generated from the live routes. |
 | [`@typeix/resty-graphql`](packages/resty-graphql.md) | Code-first GraphQL schema, `pipeGraphQL`, resolver scoping, query limits. |
 | [`@typeix/resty-security`](packages/resty-security.md) | Identity and access rules: one guard chain over every route, login, tokens and JWT. |
@@ -33,19 +34,29 @@ below it, so every one can be used on its own.
 | [`@typeix/cli`](packages/cli.md) | Scaffolding and project maintenance. |
 | [`@typeix/schematics`](packages/schematics.md) | Angular-style generators used by the CLI. |
 
+That is sixteen packages: fourteen runtime libraries and two tooling packages. Six of them — `utils`, `metadata`,
+`di`, `modules`, `router`, `logger` — have no dependency on the web framework and are useful in any TypeScript
+project; `resty` is the framework, and the remaining seven extend it with another transport or another concern.
+
 ## How the packages fit together
 
 ```text
-      resty           resty-ws        resty-socket-io
-      resty-swagger   resty-graphql   resty-security
-      resty-aws-lambda                cli   schematics
-           │               │                 │
-           └───────────────┴─────────────────┘
-                        router   modules   logger
-                             │        │
-                             └───── di ┘
-                                   │
-                                metadata
-                                   │
-                                 utils
+                          resty
+        ┌───────────┬───────┼────────┬──────────┬───────────┐
+     resty-ws   resty-stomp  │   resty-swagger  │      cli
+   resty-socket-io            │   resty-graphql  │   schematics
+                              │   resty-security │
+                         resty-aws-lambda        │
+                                                 │
+                    router        modules      logger
+                       │             │            │
+                       └────────── di┘            │
+                              │                    │
+                          metadata                 │
+                              │                    │
+                            utils ─────────────────┘
 ```
+
+The bottom three layers are independent of HTTP: `utils` has no dependencies at all, `metadata` builds on it, and
+`di` builds on `metadata`. `router` and `modules` each build on `di`, and `logger` is a leaf that every package above
+may use. Everything from `resty` upwards needs the web framework.

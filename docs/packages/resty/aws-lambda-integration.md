@@ -15,7 +15,7 @@ Azure and GCP adapters are planned.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.2.0`
+- `@typeix/resty` `^9.3.1`
 
 ## Installing
 

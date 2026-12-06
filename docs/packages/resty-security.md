@@ -16,12 +16,12 @@ instead of letting a request through.
 
 !!! info "Release"
 
-    `@typeix/resty-security` ships with **Typeix 9.2.0**.
+    `@typeix/resty-security` was introduced in Typeix 9.2.0 and ships with every release since.
 
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.2.0`
+- `@typeix/resty` `^9.3.1`
 
 ## Install
 

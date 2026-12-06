@@ -116,8 +116,8 @@ cd resty-starters/ts-graphql && npm install && npm run start
 | `npm test` | Jest, unit and in-process integration tests |
 | `npm run test:e2e` | Jest with `test/jest-e2e.json` |
 
-The starters pin the framework at `^9.2.0` and require Node `^26.0.0`; each `tsconfig.json`
-enables `experimentalDecorators` and `emitDecoratorMetadata`, which every decorator in this
+The starters pin an exact `@typeix/resty` version (see each `package.json`) and require Node `^26.0.0`; each
+`tsconfig.json` enables `experimentalDecorators` and `emitDecoratorMetadata`, which every decorator in this
 section depends on.
 
 ## How the starters are tested

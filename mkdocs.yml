@@ -134,7 +134,7 @@ extra:
         - cd project-name
         - typeix start --watch
     stats:
-      - value: "15"
+      - value: "16"
         label: "packages, one dependency graph"
       - value: "3"
         label: "protocols: http, https, http2"
@@ -212,6 +212,12 @@ extra:
       - name: "@typeix/resty-socket-io"
         description: "Socket.IO controllers and middleware."
         link: packages/resty-socket-io/
+      - name: "@typeix/resty-stomp"
+        description: "STOMP 1.2 over WebSockets, in process or relayed to a broker."
+        link: documentation/websockets/stomp/
+      - name: "@typeix/resty-security"
+        description: "Identity and access rules: one guard chain over every route, login, tokens and JWT."
+        link: packages/resty-security/
       - name: "@typeix/resty-aws-lambda"
         description: "Run a resty application as a Lambda handler."
         link: packages/resty/aws-lambda-integration/
