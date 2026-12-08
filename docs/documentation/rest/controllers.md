@@ -372,6 +372,31 @@ export class CustomerController {
 ```
 
 ## Request Payloads
+
+A handler returns an object and the router serialises it; `@Body()` is the counterpart on the way in:
+
+```ts
+import {Body, Controller, POST} from "@typeix/resty";
+
+@Controller({path: "/customers"})
+export class CustomerController {
+  @Inject() customerService: CustomerService;
+
+  @POST()
+  create(@Body() entity: CreateCustomerDto) {
+    return this.customerService.create(entity);
+  }
+}
+```
+
+`entity` is an instance of `CreateCustomerDto` — `instanceof` holds and a class default the payload
+omitted survives. A method parameter **without** `@Body()` is looked up as an injector token instead,
+so `create(body: any)` fails with `No provider Object`.
+
+Everything about decoding — options, lists, raw bytes, content types, status codes, ordering with
+interceptors and the OpenAPI document — is on its own page: [Request body](request-body.md).
+
+### Raw bytes
 In example below you can see how simple it is to get body as buffer with built in request interceptor `BodyAsBufferInterceptor`:
 ```ts
 import { Controller, GET, Inject, BodyAsBufferInterceptor, addRequestInterceptor } from "@typeix/resty";

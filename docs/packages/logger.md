@@ -65,6 +65,22 @@ enough to matter when it runs once per route during boot.
 `@typeix/resty`, `@typeix/resty-ws` and `@typeix/resty-socket-io` use it exactly this way: per-route registration is
 logged at `debug`, with the level checked once per loop rather than once per item.
 
+## `verifyLoggerInProviders(providers)`
+
+A helper a package uses when it builds providers by hand: it **appends** a default `Logger` provider
+(level `info`, via a factory) unless one is already present. It mutates the array in place and returns
+`void` — do not assign its result:
+
+```ts
+import {verifyLoggerInProviders} from "@typeix/logger";
+
+const providers: Array<Function | IProvider> = [MyService];
+verifyLoggerInProviders(providers);      // providers now also carries Logger
+```
+
+An application rarely needs it — `pipeServer` already publishes a `Logger` on the shared injector. It
+exists for a library that constructs its own module injector and cannot assume the host does.
+
 ## Log levels used by the framework
 
 | Level | What you get |

@@ -20,16 +20,21 @@ npm install -g @typeix/schematics
 | Name | Produces |
 |---|---|
 | `application` | a new application |
-| `sub-app` | an application inside an existing workspace |
-| `library` | a shared library |
-| `module` | a `@Module()` class |
 | `controller` | a `@Controller()` class |
-| `service` | an injectable service |
+| `interceptor` | a request or method interceptor (`--type=request|method`) |
+| `module` | a `@Module()` class |
 | `provider` | a provider |
-| `class` | a plain class |
-| `decorator` | a decorator |
-| `interceptor` | a request or method interceptor |
-| `angular-app` | an Angular client application |
+| `service` | an injectable service |
+
+Those six are the whole collection today: a name outside it fails with
+`Invalid schematic "<name>". Please, ensure that "<name>" exists in this collection.`
+
+An `interceptor` defaults to `request`; `--type=method` generates the method shape instead:
+
+```bash
+typeix generate interceptor auth
+typeix generate interceptor tracer --type=method
+```
 
 ## Usage
 

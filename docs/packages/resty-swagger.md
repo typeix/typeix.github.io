@@ -14,7 +14,7 @@ router, and document generation never mutates decorator metadata used by depende
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.4.0`
+- `@typeix/resty` `^9.5.0`
 
 ## Install
 
@@ -97,6 +97,48 @@ All decorators are metadata only, they never change runtime behavior.
 
 Path parameters are always documented, the name is taken from the route template.
 Query and header parameters must be declared, parameter names are erased at runtime.
+
+### Body from `@Body()`
+
+A handler that takes its payload through resty's `@Body()` needs no `@ApiBody`: the parameter already
+names the type, so the document, the docs UI and the decoded value come from one declaration.
+
+```ts
+@POST("/users")
+create(@Body() user: CreateUserDto): UserDto {
+  return this.users.create(user);
+}
+```
+
+| Declaration | Documented request body |
+|---|---|
+| `@Body() user: CreateUserDto` | `$ref` to `CreateUserDto`, `required: true` |
+| `@Body({type: CreateUserDto}) user: any` | same, for an interface or `any` parameter |
+| `@Body({type: [LineDto]}) lines: LineDto[]` | array of `LineDto` |
+| `@Body() quantity: number` | `{type: "number"}` |
+| `@Body({raw: true}) bytes: Buffer` | `application/octet-stream`, `{type: "string", format: "binary"}` |
+| `@Body({required: false}) user: CreateUserDto` | `required: false` |
+
+`@ApiBody` still wins when present, so an existing annotation is unaffected.
+
+The rule covers every body verb — `POST`, `PUT`, `PATCH` and `DELETE`, declared or inferred. A `@Body()` on a
+`GET`/`HEAD` is not documented, because OpenAPI defines no request body there; the generator reports it instead of
+emitting a document a validator rejects.
+
+`CreateUserDto` describes itself with `@ApiProperty`, exactly like a response model. A class with no
+decorated property cannot be reflected at runtime, and the generator reports
+`<Controller>.<method>: @Body() type X produced no schema` rather than emitting an empty object that
+would render an empty form.
+
+```ts
+class CreateUserDto {
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({required: false})
+  nickname: string;
+}
+```
 
 ### Responses
 

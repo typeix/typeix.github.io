@@ -20,6 +20,9 @@ Request interceptors are implemented in resty framework package and thy can be u
  * Can be defined at singe request level
  * First return wins - if you have multiple interceptors at controller level, first one 
 in order that returns result will stop execution of other interceptors!
+ * `method.handler()` calls the **final** handler, not the next interceptor, so an interceptor that
+calls it bypasses every interceptor registered after it. `@Body()` therefore decodes at invoke time
+instead of being an interceptor, and it is never skipped by a gating interceptor.
    
 ```ts
 interface InterceptedRequest {

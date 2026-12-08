@@ -14,7 +14,7 @@ endpoint is mounted on the resty router after `pipeServer`, following the same c
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.4.0`
+- `@typeix/resty` `^9.5.0`
 - `graphql` `^16.0.0` as a peer dependency
 
 `graphql` is a peer on purpose: two copies of the package in one tree break `instanceof` checks inside the graphql
@@ -315,7 +315,19 @@ Schema problems are collected, attached to the schema under a symbol, and never 
 `strict` defaults to `true`, so a schema that would silently lose a field fails at boot instead. Set
 `strict: false` to get a degraded schema plus diagnostics, for example while migrating.
 
-Read them at runtime with `GraphQLModule.getDiagnostics(schema)`.
+Read them at runtime with `GraphQLModule.getDiagnostics(schema)`, which answers `Array<IDiagnostic>`:
+
+```ts
+import {Diagnostics, IDiagnostic, DiagnosticLevel} from "@typeix/resty-graphql";
+
+interface IDiagnostic {
+  level: DiagnosticLevel;      // "warn" | "error"
+  code: string;
+  message: string;
+}
+```
+
+`Diagnostics` is the collector itself, so a custom schema builder can report into the same list.
 
 ## Not implemented yet
 

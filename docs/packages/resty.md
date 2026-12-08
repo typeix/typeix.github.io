@@ -14,6 +14,7 @@ Resty has unique features:
 * Method Interceptors
 * Modular Application Design
 * Request Interceptors
+* Typed Request Bodies (`@Body()`)
 * Routing (Dynamic & Static)
 * AWS Lambda Adapter
 * Supports MVC Structure
@@ -175,6 +176,7 @@ Resty re-exports everything from `@typeix/di`, `@typeix/modules`, `@typeix/metad
 | `@GET(path?)` `@POST` `@PUT` `@DELETE` `@PATCH` `@HEAD` `@OPTIONS` `@TRACE` `@CONNECT` | method | REST route, `path` may be a string or a `RegExp` |
 | `@OnError(path?)` | method | error handler for the controller, `"*"` matches all routes |
 | `@PathParam(name)` | parameter | inject the named route parameter |
+| `@Body(options?)` | parameter | inject the decoded request payload — see [Request body](#request-body) |
 | `@ResolvedRoute()` | property/parameter | inject the resolved route |
 | `@Inject(token?)` | property/parameter | inject a provider |
 | `@Injectable()` | class | register a class as a provider |
@@ -191,6 +193,77 @@ Route paths support `<param>` and `<param:(regex)>`:
 @GET("/files/<name>")        // any single segment
 @GET("*")                    // catch-all
 ```
+
+## Request body
+
+A handler returns a plain object and the router serialises it. `@Body()` is the counterpart on the way
+in — the parameter arrives already decoded, so the signature says what the endpoint accepts:
+
+```ts
+import {Body, Controller, POST} from "@typeix/resty";
+
+class CreateOrderDto {
+  id: string;
+  total: number;
+  currency = "EUR";          // survives when the payload omits it
+}
+
+@Controller({path: "/orders"})
+export class OrdersController {
+  @Inject() orders: OrderService;
+
+  @POST()
+  create(@Body() order: CreateOrderDto) {
+    return this.orders.create(order);
+  }
+}
+```
+
+`order` is an **instance** of `CreateOrderDto`, so `instanceof` holds and a class default the payload
+did not carry is still there. A TypeScript interface erases to `Object` at runtime, so name the type
+when the parameter is an interface or `any`:
+
+```ts
+@POST()
+create(@Body({type: CreateOrderDto}) order: CreateOrderDto) {}
+```
+
+| Option | Effect |
+|---|---|
+| `type` | what to build, for an interface or `any` parameter; `[Dto]` for a list |
+| `transform` | `(raw: Buffer, contentType: string) => any`; wins over `type`, a throw becomes a 400 |
+| `validate` | `(value) => void`; a throw becomes a 400 |
+| `required` | an empty body is a 400 instead of `undefined` |
+| `raw` | deliver the bytes untouched instead of parsing |
+| `contentType` | accepted types; anything else is a 415. Unset accepts any type, decoding JSON as JSON and the rest as a string |
+| `limit` | maximum bytes; a 400 above it |
+
+```ts
+@POST("/import")
+import(@Body({raw: true, limit: 5_000_000}) csv: Buffer) {}
+
+@POST("/orders/bulk")
+createMany(@Body({type: [CreateOrderDto]}) orders: CreateOrderDto[]) {}
+```
+
+Failures carry a real status: a malformed payload answers **400** and a rejected content type answers
+**415**, not a 404.
+
+`@Body()` is not tied to a verb — `POST`, `PUT`, `PATCH` and `DELETE` all reach the handler with the
+decoded value. A `DELETE` body is legal but unusual: it has no defined semantics and a proxy may strip
+it, so reserve it for payloads you control end to end.
+
+It maps the **top level only**; use `transform` for a nested or non-JSON format.
+
+A parameter **without** `@Body()` is looked up as an injector token rather than bound to the request:
+`create(body: any)` fails with `No provider Object`, and a DTO that happens to be a registered provider
+silently receives an empty instance. The decorator is required, never inferred.
+
+The body is read immediately before the handler, so an interceptor that refuses a request never buffers
+or parses it. `@typeix/resty-swagger` reads the same declaration and documents the request body without
+an `@ApiBody` — see [Body from `@Body()`](resty-swagger.md#body-from-body).
+
+Full reference: [Request body](../documentation/rest/request-body.md).
 
 ## Interceptors
 
