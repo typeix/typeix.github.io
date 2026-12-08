@@ -126,7 +126,9 @@
     {% endif %}
 
     <!-- Button to open search modal -->
-    {% if "search" in config["plugins"] %}
+    {# Material registers its search plugin as "material/search", replacing MkDocs' own
+       "search", so that is the key config.plugins is indexed by. #}
+    {% if "material/search" in config.plugins %}
     <label class="md-header__button md-icon" for="__search">
       {% include ".icons/material/magnify.svg" %}
     </label>

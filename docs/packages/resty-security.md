@@ -21,7 +21,7 @@ instead of letting a request through.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.0`
+- `@typeix/resty` `^9.5.1`
 
 ## Install
 

@@ -1,5 +1,5 @@
 /*
- * Shared page shell: header, tabs and banner.
+ * Shared page shell: header, tabs, banner and search dialog.
  *
  * Loaded on every page (homepage included) so the top navigation is pixel
  * identical everywhere. Page-specific layers (home.css / docs.css) must not
@@ -71,4 +71,37 @@
 
 .md-banner .md-banner__inner strong {
     font-weight: 700;
+}
+
+/* `code` inside the banner names an API, not a code sample: drop the typography
+ * layer's background, padding and smaller font so it reads as inline text. */
+.md-banner .md-banner__inner code {
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    padding: 0;
+}
+
+/* A long notice wraps on a phone; keep the lines tight instead of stacking gaps. */
+@media screen and (max-width: 44.9844em) {
+    .md-banner .md-banner__inner {
+        line-height: 1.45;
+    }
+}
+
+/* ---------- search dialog ----------
+ *
+ * The search modal is opened from the header, so it is shell chrome and has to
+ * look the same everywhere. It used to live in docs.css, which only loads on
+ * non-home pages: the homepage fell through to Material's
+ * `.md-search__form { border-radius: .1rem }` and rendered a near-square box
+ * while docs pages got the rounded one.
+ */
+
+.md-search__form {
+    border-radius: 0.4rem;
+}
+
+.md-search-result__meta {
+    letter-spacing: 0.02em;
 }

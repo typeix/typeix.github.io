@@ -49,6 +49,11 @@
   <span class="t-fn">findById</span>(<span class="t-dec">@PathParam</span>(<span class="t-str">"id"</span>) id: <span class="t-type">string</span>) {
     <span class="t-key">return</span> <span class="t-key">this</span>.users.<span class="t-fn">find</span>(id);
   }
+
+  <span class="t-dec">@POST</span>()
+  <span class="t-fn">create</span>(<span class="t-dec">@Body</span>() user: <span class="t-type">CreateUserDto</span>) {
+    <span class="t-key">return</span> <span class="t-key">this</span>.users.<span class="t-fn">create</span>(user);
+  }
 }</code></pre>
 
         <pre class="tx-pane" id="tx-pane-module" role="tabpanel"

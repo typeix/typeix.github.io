@@ -2,9 +2,9 @@
 template: main.html
 title: Tutorials
 description: >-
-  Deep dives into nine complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
-  code-first GraphQL, OpenAPI documentation, server-side rendering with file uploads, WebSocket or
-  Socket.IO controllers, a security chain, and a full chat application on STOMP.
+  Deep dives into eleven complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
+  code-first GraphQL, OpenAPI documentation, server-side rendering with file uploads, WebSocket,
+  Socket.IO, STOMP or gRPC controllers, a Kafka consumer, a security chain, and a full chat application.
 ---
 
 # Tutorials
@@ -18,7 +18,7 @@ through the stack, and why the code is written the way it is.
 Every starter is deliberately small. There is no generated CRUD layer and no hidden abstraction:
 you can read the whole application in a few minutes, then extend it.
 
-## The nine starters
+## The eleven starters
 
 | Starter | Surface | Concepts covered |
 |---|---|---|
@@ -31,10 +31,12 @@ you can read the whole application in a few minutes, then extend it.
 | [Socket.IO](webapp-socket-io.md) | HTTP + Socket.IO | `@SocketIOController`, event subscriptions, middleware hooks |
 | [Securing a REST API](api-resty-security.md) | REST + OpenAPI | One rule list over every route, JWT and Basic login, custom checkers, tenant isolation, `@Guard` / `@GuardResult`, request-scoped identity |
 | [Chat system](chat-system.md) | REST + HTML + STOMP | One policy gate behind three transports, per-connection socket controllers, store-then-publish ordering, broker relay, sixteen ES modules |
+| [REST and gRPC](grpc-resty.md) | REST + gRPC + OpenAPI | Two protocols on one module graph, a service shared by both, proto-driven boot validation, health and reflection |
+| [REST and Kafka](kafka-resty.md) | REST + Kafka | A producer and a consumer in one process, one worker per partition assignment, at-least-once delivery and the dead-letter topic |
 
 ## Common anatomy
 
-All nine share one bootstrapping shape, which is the single most important pattern to internalise:
+All eleven share one bootstrapping shape, which is the single most important pattern to internalise:
 
 ```ts
 import {pipeServer} from "@typeix/resty";

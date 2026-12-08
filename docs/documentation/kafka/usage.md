@@ -236,7 +236,14 @@ async archived(@KafkaBatch() batch: KafkaBatchPayload, @KafkaContextParam() cont
 }
 ```
 
-The batch carries `topic`, `partition`, `messages`, `highWatermark` and `commitOffsetsIfNecessary()`.
+The batch carries `topic`, `partition`, `messages`, `highWatermark`, `commitOffsetsIfNecessary()` and
+`resolveOffset(offset)`.
+
+`resolveOffset` moves this consumer's **fetch cursor** — it is not a commit, and you do not call it
+yourself: the group resolves the last handled record on every strategy. The distinction matters
+because the group runs with `eachBatchAutoResolve: false`, so the client re-fetches the same records
+until something resolves. A missing resolve is silent: commits still reach the broker, so the committed
+offset advances and lag reads `0` while every record is handled again.
 The value type is exported as `KafkaBatchPayload`, because `KafkaBatch` in this package is the decorator:
 
 ```ts

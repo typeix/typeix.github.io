@@ -77,9 +77,30 @@ typeix generate service billing --flat
 | `module` | `mdl` |
 | `provider` | `prv` |
 | `service` | `srv` |
+| `class` | `cls` |
+| `decorator` | `dec` |
+| `library` | `lib` |
+| `sub-app` | `sub` |
+| `angular-app` | `ng` |
 
-Those six are the whole collection — [`@typeix/schematics`](schematics.md) ships nothing else, so an
+Those eleven are the whole collection — [`@typeix/schematics`](schematics.md) ships nothing else, so an
 unknown name fails with `Invalid schematic "<name>"`.
+
+`library`, `sub-app` and `angular-app` are workspace generators. The first two record themselves in
+`typeix-cli.json` under `projects`; `angular-app` delegates to `@schematics/angular`, which you install
+in the project that needs the client:
+
+```bash
+typeix generate class money
+typeix generate decorator cached
+typeix generate library shared      # libs/shared, registered in projects
+typeix generate sub-app admin       # apps/admin, registered in projects
+npm i -D @schematics/angular
+typeix generate angular-app web
+```
+
+Once `projects` is non-empty, `typeix generate` asks which project to target unless you pass
+`--project <name>` — that prompt is how a monorepo routes a generator to the right `sourceRoot`.
 
 ### `typeix generate interceptor`
 

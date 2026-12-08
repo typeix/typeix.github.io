@@ -93,4 +93,39 @@ async function bootstrap() {
 bootstrap();
 ```
 
+## Accepting a payload
+
+A handler returns an object and the router serialises it; `@Body()` is the same idea on the way in.
+Add a `POST` route and the parameter arrives already decoded:
+
+```ts
+import {Body, Controller, POST, pipeServer, RootModule} from "@typeix/resty";
+
+class CreateGreetingDto {
+  message: string;
+  language = "en";
+}
+
+@Controller({path: "/"})
+class AppController {
+  @POST("/greetings")
+  create(@Body() greeting: CreateGreetingDto) {
+    /** `greeting` is a CreateGreetingDto, and `language` defaults to "en" when omitted */
+    return greeting;
+  }
+}
+```
+
+```shell
+$ curl -X POST localhost:3000/greetings -H 'content-type: application/json' -d '{"message":"hi"}'
+{"language":"en","message":"hi"}
+```
+
+The payload key is second because the class default is assigned by the constructor before the payload is
+copied onto the instance. JSON object order carries no meaning, but the line above is the literal output.
+
+A malformed payload answers **400** and a rejected content type **415**. The decorator is required —
+a parameter without it is looked up as an injector token. See
+[Request body](request-body.md) for `type`, `transform`, `validate`, `limit` and lists.
+
 Next, read [Controllers](controllers.md) to learn about routing, request injection, status codes and payloads.

@@ -637,16 +637,6 @@
     padding: 0;
 }
 
-/* ---------- search ---------- */
-
-.md-search__form {
-    border-radius: 0.4rem;
-}
-
-.md-search-result__meta {
-    letter-spacing: 0.02em;
-}
-
 /* ---------- selection ---------- */
 
 .md-content__inner ::selection {

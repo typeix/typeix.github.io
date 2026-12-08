@@ -102,7 +102,7 @@ extra:
   # `config.extra.version`; never write the number in theme/ or docs/ again.
   # Anything data-driven below uses the "@version" token, substituted by the
   # template that renders it.
-  version: "9.5.0"
+  version: "9.5.1"
   engines:
     node: "26"
     typescript: "6"
@@ -129,7 +129,7 @@ extra:
         - cd project-name
         - typeix start --watch
     stats:
-      - value: "17"
+      - value: "18"
         label: "packages, one dependency graph"
       - value: "3"
         label: "protocols: http, https, http2"
@@ -148,7 +148,7 @@ extra:
         link: packages/modules/
       - code: "REST"
         title: "Decorator routing"
-        description: "Controller and GET decorators map onto the router: param captures, regex segments and per-route error handlers."
+        description: "Controller and GET decorators map onto the router: param captures, regex segments, @Body() typed payloads and per-route error handlers."
         link: packages/router/
       - code: "GQL"
         title: "GraphQL, code-first"
@@ -166,6 +166,10 @@ extra:
         title: "WebSockets and Lambda"
         description: "WebSocket and Socket.IO controllers share the injector. The Lambda adapter reuses the app between invocations."
         link: packages/resty-ws/
+      - code: "Q"
+        title: "Message queues and gRPC"
+        description: "Kafka consumers with one worker per partition, and gRPC services from a .proto with one injector per call."
+        link: packages/resty-kafka/
     lifecycle:
       - title: "Declare the graph"
         description: "Root and feature module decorators describe which controllers and providers belong together."
@@ -209,6 +213,10 @@ extra:
         link: packages/resty-socket-io/
       - name: "@typeix/resty-stomp"
         description: "STOMP 1.2 over WebSockets, in process or relayed to a broker."
+      - name: "@typeix/resty-grpc"
+        description: "gRPC services from a .proto, one injector per call."
+      - name: "@typeix/resty-kafka"
+        description: "Kafka consumers and a producer, one worker per partition."
         link: packages/resty-stomp/
       - name: "@typeix/resty-security"
         description: "Identity and access rules: one guard chain over every route, login, tokens and JWT."
@@ -276,6 +284,7 @@ nav:
           - Dependency Injection: documentation/fundamentals/di.md
           - Providers and Scopes: documentation/fundamentals/providers-and-scopes.md
           - Modules and the Dependency Graph: documentation/fundamentals/modules-and-dependency-graph.md
+          - Routing: documentation/fundamentals/routing.md
           - Request Lifecycle: documentation/fundamentals/request-lifecycle.md
           - Model View Controller: documentation/fundamentals/model-view-controller.md
 
@@ -373,6 +382,8 @@ nav:
       - Socket.IO: tutorials/webapp-socket-io.md
       - Securing a REST API: tutorials/api-resty-security.md
       - Chat system: tutorials/chat-system.md
+      - REST and gRPC: tutorials/grpc-resty.md
+      - REST and Kafka: tutorials/kafka-resty.md
 
   - Benchmarks: benchmarks.md
   - Roadmap: roadmap.md

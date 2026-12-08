@@ -61,6 +61,21 @@ in your hands.
 A record that was dead-lettered is committed **whatever** the strategy. A record that fails forever
 would otherwise block its partition forever.
 
+### The commit is not the cursor
+
+A commit and a *resolve* are two different movements, and only one of them is visible in lag:
+
+| | What moves | Who moves it |
+|---|---|---|
+| commit | the group's committed offset, on the broker | the commit strategy |
+| resolve | this consumer's **fetch cursor**, in memory | the group, once per handled batch |
+
+The client runs with `eachBatchAutoResolve: false`, which means it never moves its own cursor — so a
+group that commits without resolving keeps its cursor where it was and **re-fetches the same records**.
+Committing still reaches the broker, so `CURRENT-OFFSET` advances, `LAG` reads `0` and nothing is logged
+while every record is handled again. This package resolves the last handled record on **every** strategy,
+including `manual`: the handler owns the commit, not the cursor.
+
 ## Retries
 
 ```ts

@@ -16,12 +16,12 @@ reason about, and a dead-letter topic for records that cannot be handled.
 
 !!! info "Release"
 
-    `@typeix/resty-kafka` ships with **Typeix 9.6.0**.
+    `@typeix/resty-kafka` ships with **Typeix 9.5.0**.
 
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.0`
+- `@typeix/resty` `^9.5.1`
 
 ## Install
 

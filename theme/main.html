@@ -3,8 +3,10 @@
 
 {% block announce %}
 {{ super() }}
-<a href="{{ 'packages/' | url }}">
-  <strong>v{{ config.extra.version }}</strong> is out — CORS, CSRF, cookies and security headers in resty-security.
+<a href="{{ 'roadmap/#latest-release' | url }}">
+  <strong>v{{ config.extra.version }}</strong> is out —
+  <code>@Body()</code> typed request bodies, <code>@typeix/resty-kafka</code>,
+  and eleven CLI generators. See what changed.
 </a>
 {% endblock %}
 
