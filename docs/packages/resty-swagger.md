@@ -14,7 +14,7 @@ router, and document generation never mutates decorator metadata used by depende
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.1`
+- `@typeix/resty` `^9.6.1`
 
 ## Install
 
@@ -27,7 +27,9 @@ npm i @typeix/resty-swagger
 ```ts
 import {createServer} from "http";
 import {pipeServer, Controller, GET, POST, Inject, PathParam, RootModule} from "@typeix/resty";
-import {pipeSwagger, ApiProperty, ApiResponse, ApiTags, ApiOperation} from "@typeix/resty-swagger";
+import {
+  SwaggerConfiguration, pipeSwagger, ApiProperty, ApiResponse, ApiTags, ApiOperation
+} from "@typeix/resty-swagger";
 
 class UserDto {
   @ApiProperty({example: "u-1"})
@@ -49,6 +51,10 @@ class UsersController {
   }
 }
 
+@SwaggerConfiguration({
+  path: "/docs",
+  info: {title: "Users API", version: "1.0.0"}
+})
 @RootModule({shared_providers: [], controllers: [UsersController]})
 class Application {
 }
@@ -56,10 +62,7 @@ class Application {
 async function bootstrap() {
   const server = createServer();
   await pipeServer(server, Application);
-  await pipeSwagger(server, Application, {
-    path: "/docs",
-    info: {title: "Users API", version: "1.0.0"}
-  });
+  await pipeSwagger(server, Application);
   server.listen(8080);
 }
 ```
@@ -75,7 +78,14 @@ root module class, exactly like `pipeWebSocket` does.
 
 ## Decorators
 
-All decorators are metadata only, they never change runtime behavior.
+The `@Api*` decorators are metadata only, they never change runtime behavior. `@SwaggerConfiguration` is the
+exception: `pipeSwagger` reads it when it builds the document.
+
+### Configuration
+
+| Decorator | Level | Purpose |
+|---|---|---|
+| `@SwaggerConfiguration({…})` | root module | document and ui configuration |
 
 ### Operations
 
@@ -191,9 +201,57 @@ generics and arrays of models, because TypeScript erases those types at runtime.
 
 Every unknown option (`minLength`, `format`, `additionalProperties`, ...) is copied into the property schema.
 
+## Configuration on the root module
+
+Document and ui configuration is declared on the root module with `@SwaggerConfiguration`, the same way
+`@GraphQLConfiguration`, `@GrpcConfiguration` and `@StompConfiguration` declare theirs:
+
+```ts
+@SwaggerConfiguration({
+  path: "/docs",
+  info: {title: "Users API", version: "1.0.0"},
+  securitySchemes: {bearerAuth: {type: "http", scheme: "bearer", bearerFormat: "JWT"}}
+})
+@RootModule({shared_providers: [], controllers: [UsersController]})
+class Application {}
+
+await pipeServer(server, Application);
+await pipeSwagger(server, Application);
+```
+
+The decorator belongs on the class passed to **both** `pipeServer` and `pipeSwagger`. On a feature module it has
+no effect, because `pipeSwagger` only reads the root module. Values are validated when the class is defined:
+
+```text
+@SwaggerConfiguration: ui must be one of swagger, scalar, redoc, none, received "slides"
+@SwaggerConfiguration: servers[0] must be an object with a non empty url
+@SwaggerConfiguration: exclude[0] must be a controller class, received "nope"
+```
+
+### The third argument
+
+`pipeSwagger(server, Class, config)` still takes a configuration object. It is merged **over** the decorator and
+wins per key, with two exceptions that make the merge useful rather than lossy:
+
+- **`info` and `securitySchemes` merge one key at a time.** An argument that sets only `info.version` keeps the
+  declared `title`; a scheme the argument never mentions survives.
+- **Arrays are replaced whole.** `servers`, `tags`, `security`, `include` and `exclude` keep their content as the
+  point: a declared server list paired with an explicit one would serve half of each.
+
+```ts
+/** keeps the declared title, replaces the version, keeps bearerAuth */
+await pipeSwagger(server, Application, {info: {version: "2.0.0"}});
+```
+
+| Function | Purpose |
+|---|---|
+| `SwaggerConfiguration(config)` | declare the configuration on the root module |
+| `swaggerConfigurationOf(Class)` | read what was declared, `undefined` when absent |
+| `mergeSwaggerConfiguration(declared, explicit)` | combine the two, explicit wins per key |
+
 ## Options
 
-`pipeSwagger` accepts document options and ui options in one object:
+`pipeSwagger` accepts document options and ui options in one object, and so does `@SwaggerConfiguration`:
 
 | Option | Default | Description |
 |---|---|---|

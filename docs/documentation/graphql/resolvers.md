@@ -155,9 +155,11 @@ that operation, so a `@ResolveField` called per list item does not allocate per 
 The context is created per request:
 
 ```ts
-await pipeGraphQL(server, Application, {
+@GraphQLConfiguration({
   contextFactory: injector => ({loaders: createLoaders(), user: undefined, injector})
-});
+})
+@RootModule({shared_providers: [], controllers: [], imports: [LibraryModule]})
+class Application {}
 ```
 
 `injector`, `request` and `response` are added when the returned object does not define them. Use `@Context()` to read

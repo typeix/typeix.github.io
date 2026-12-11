@@ -13,7 +13,7 @@ destroyed once the connection is closed or stale. The implementation is a wrappe
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.1`
+- `@typeix/resty` `^9.6.1`
 - `ws` as a peer dependency
 
 ## Installing
@@ -75,6 +75,7 @@ export default bootstrap();
 
 | Decorator | Level | Purpose |
 |---|---|---|
+| `@WebSocketConfiguration({hartBeatTimeout, useSyncInjector})` | root module | transport configuration |
 | `@WebSocketController({socketOptions, providers?})` | class | declare a websocket controller, `socketOptions.path` is the endpoint |
 | `@Subscribe(event)` | method | handle an incoming event |
 | `@Args()` | parameter | inject every event argument |
@@ -82,6 +83,51 @@ export default bootstrap();
 
 `@Inject()` works as usual, so `socket`, `request`, `logger` and any provider in the module graph are injectable. A
 controller may also implement `IAfterConstruct` to run code once the instance exists.
+
+### Configuration on the root module
+
+Transport configuration is declared with `@WebSocketConfiguration`, the same way `@GraphQLConfiguration`,
+`@GrpcConfiguration` and `@StompConfiguration` declare theirs:
+
+```ts
+@WebSocketConfiguration({hartBeatTimeout: 15000, useSyncInjector: true})
+@RootModule({shared_providers: [], controllers: [ChatController]})
+class Application {}
+
+await pipeServer(server, Application);
+await pipeWebSocket(server, Application);
+```
+
+The decorator belongs on the class passed to **both** `pipeServer` and `pipeWebSocket`. On a feature module it has
+no effect, because `pipeWebSocket` only reads the root module.
+
+| Option | Default | Description |
+|---|---|---|
+| `hartBeatTimeout` | `30000` | milliseconds between keep alive pings, dead clients are terminated |
+| `useSyncInjector` | `false` | build connection injectors synchronously instead of asynchronously |
+
+Values are validated when the class is defined:
+
+```text
+@WebSocketConfiguration: hartBeatTimeout must be a positive integer in milliseconds, received 0
+@WebSocketConfiguration: useSyncInjector must be a boolean, received "yes"
+```
+
+`pipeWebSocket(server, Class, config)` still takes a configuration object. It is merged **over** the decorator and
+wins per key, so one call site can raise the heartbeat without the class changing:
+
+```ts
+await pipeWebSocket(server, Application, {hartBeatTimeout: 5000});
+```
+
+| Function | Purpose |
+|---|---|
+| `WebSocketConfiguration(config)` | declare the configuration on the root module |
+| `webSocketConfigurationOf(Class)` | read what was declared, `undefined` when absent |
+| `mergeWebSocketConfiguration(declared, explicit)` | combine the two, explicit wins per key |
+
+The name carries the `WebSocket` prefix because `@typeix/resty-socket-io` exports a `pipeWebSocket` of its own and
+the two configurations are not interchangeable.
 
 ### Socket options
 

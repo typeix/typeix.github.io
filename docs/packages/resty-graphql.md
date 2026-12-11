@@ -14,7 +14,7 @@ endpoint is mounted on the resty router after `pipeServer`, following the same c
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.1`
+- `@typeix/resty` `^9.6.1`
 - `graphql` `^16.0.0` as a peer dependency
 
 `graphql` is a peer on purpose: two copies of the package in one tree break `instanceof` checks inside the graphql
@@ -32,7 +32,7 @@ npm i @typeix/resty-graphql graphql
 import {createServer} from "http";
 import {pipeServer, Injectable, Inject, Module, RootModule} from "@typeix/resty";
 import {
-  pipeGraphQL, Resolver, Query, Mutation, ObjectType, InputType, Field, Args
+  GraphQLConfiguration, pipeGraphQL, Resolver, Query, Mutation, ObjectType, InputType, Field, Args
 } from "@typeix/resty-graphql";
 
 @ObjectType()
@@ -82,6 +82,7 @@ class BooksResolver {
 class LibraryModule {
 }
 
+@GraphQLConfiguration({path: "/graphql"})
 @RootModule({shared_providers: [], controllers: [], imports: [LibraryModule]})
 class Application {
 }
@@ -89,7 +90,7 @@ class Application {
 async function bootstrap() {
   const server = createServer();
   await pipeServer(server, Application);
-  await pipeGraphQL(server, Application, {path: "/graphql"});
+  await pipeGraphQL(server, Application);
   server.listen(8080);
 }
 ```
@@ -105,6 +106,7 @@ async function bootstrap() {
 
 | Decorator | Level | Purpose |
 |---|---|---|
+| `@GraphQLConfiguration({…})` | root module | endpoint and schema configuration |
 | `@ObjectType({name, description})` | class | graphql object type |
 | `@InputType({name, description})` | class | graphql input type |
 | `@Field(() => Type, {nullable, description, deprecationReason, name, defaultValue})` | property | object or input field |
@@ -206,9 +208,11 @@ module injector and is rejected. The portable way to reach the request is always
 The context is created per request:
 
 ```ts
-await pipeGraphQL(server, Application, {
+@GraphQLConfiguration({
   contextFactory: injector => ({loaders: createLoaders(), user: undefined, injector})
-});
+})
+@RootModule({shared_providers: [], controllers: [], imports: [LibraryModule]})
+class Application {}
 ```
 
 `injector`, `request` and `response` are added when the returned object does not define them. Use `@Context()` to
@@ -228,7 +232,53 @@ Status codes follow the GraphQL-over-HTTP specification for the behaviours imple
 
 Batching is **disabled by default**; enable it with `maxBatchSize`.
 
+## Configuration on the root module
+
+Endpoint configuration is declared on the root module with `@GraphQLConfiguration`, the same way
+`@GrpcConfiguration`, `@StompConfiguration` and `@SecurityConfiguration` declare theirs:
+
+```ts
+@GraphQLConfiguration({path: "/graphql", sdl: true, maxDepth: 12, maskErrors: true})
+@RootModule({shared_providers: [], controllers: [], imports: [LibraryModule]})
+class Application {}
+
+await pipeServer(server, Application);
+await pipeGraphQL(server, Application);
+```
+
+The decorator belongs on the class passed to **both** `pipeServer` and `pipeGraphQL`. On a feature module it has
+no effect, because `pipeGraphQL` only reads the root module. Values are validated when the class is defined:
+
+```text
+@GraphQLConfiguration: maxDepth must be a positive integer, received 0
+@GraphQLConfiguration: path must be a non empty string, received 42
+@GraphQLConfiguration: introspection must be a boolean, received "yes"
+```
+
+### The third argument
+
+`pipeGraphQL(server, Class, config)` still takes a configuration object. It is merged **over** the decorator and
+wins on every key it sets, which is what makes a second mount, or a test with different limits, possible without
+touching the class:
+
+```ts
+await pipeGraphQL(server, Application, {path: "/api/graphql"});
+```
+
+Everything else the decorator declared survives. There is no nested option to merge per key: `contextFactory`
+and `onError` are functions, and a factory from one configuration paired with an `onError` from the other would
+be a stranger than either alone.
+
+| Function | Purpose |
+|---|---|
+| `GraphQLConfiguration(config)` | declare the configuration on the root module |
+| `graphqlConfigurationOf(Class)` | read what was declared, `undefined` when absent |
+| `mergeGraphQLConfiguration(declared, explicit)` | combine the two, explicit wins per key |
+
 ## Options
+
+Every key is optional and every key can be declared with `@GraphQLConfiguration` or passed to `pipeGraphQL`.
+They are the fields of `GraphQLServerConfig`.
 
 | Option | Default | Description |
 |---|---|---|
@@ -254,11 +304,9 @@ Both exist because the default `graphql` behaviour trusts the client.
 ### Query limits
 
 ```ts
-await pipeGraphQL(server, Application, {
-  path: "/graphql",
-  maxDepth: 8,
-  maxFieldCount: 200
-});
+@GraphQLConfiguration({path: "/graphql", maxDepth: 8, maxFieldCount: 200})
+@RootModule({shared_providers: [], controllers: [], imports: [LibraryModule]})
+class Application {}
 ```
 
 `maxDepth` counts selection set nesting, fragments are transparent and inline fragments add no depth. `maxFieldCount`
@@ -272,10 +320,12 @@ allowlist or a reverse proxy timeout.
 ### Error masking
 
 ```ts
-await pipeGraphQL(server, Application, {
+@GraphQLConfiguration({
   maskErrors: true,
   onError: error => logger.error(error.originalError ?? error)
-});
+})
+@RootModule({shared_providers: [], controllers: [], imports: [LibraryModule]})
+class Application {}
 ```
 
 `maskErrors` replaces messages of **execution** errors only, meaning errors carrying a `path`, i.e. thrown by a

@@ -359,7 +359,23 @@ export class AppController {
 }
 ```
 ## Subscribers
-With TypeORM subscribers, you can listen to specific entity events.
+
+With TypeORM subscribers, you can listen to specific entity events and react outside the service that
+made the change. A subscriber is an ordinary typeix provider, so it can `@Inject()` a service and do
+real work in the hook rather than only logging.
+
+List it under `subscribers` in the connection options and TypeORM registers it when the `DataSource`
+initialises — which is why the connection options above point `subscribers` at
+`dist/data-store/subscriber/**/*.js`.
+
+Two things worth knowing before you reach for one:
+
+- **The subscriber sees the transaction, not the request.** Inside a transactional route the hooks run
+  against the query runner the interceptor opened, so a write made there joins the same transaction.
+- **A throw fails the operation.** A subscriber is not an observer that logs and moves on.
+
+The hook names and event shapes are TypeORM's own and are documented on
+[typeorm.io](https://typeorm.io); this page does not restate them.
 
 ## Migrations
 Migrations provide a way to incrementally update the database schema to keep it in sync with the

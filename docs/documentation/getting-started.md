@@ -14,7 +14,7 @@ and `pipeServer` exposes it over HTTP.
 
 The framework is split into small packages, so you can take the whole stack or a single layer of it. `@typeix/utils`,
 `@typeix/metadata`, `@typeix/di` and `@typeix/router` have no dependency on the web framework and work in any project;
-the `@typeix/resty-*` packages add GraphQL, OpenAPI, security, WebSockets, STOMP, gRPC, Kafka and Lambda on
+the `@typeix/resty-*` packages add GraphQL, OpenAPI, security, WebSockets, STOMP, gRPC, Kafka, AI and Lambda on
 top of resty.
 
 This page scaffolds a project with the CLI, explains the files it generates, and shows the code that boots a server
@@ -94,6 +94,7 @@ async function bootstrap() {
   // await pipeGraphQL(server, ApplicationModule);        // @typeix/resty-graphql
   // await pipeSwagger(server, ApplicationModule);        // @typeix/resty-swagger
   // const kafka = await pipeKafka(ApplicationModule);    // @typeix/resty-kafka, needs no server
+  // await pipeAI(server, ApplicationModule);             // @typeix/resty-ai
 
   server.listen(3000);
 }

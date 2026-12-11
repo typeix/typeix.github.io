@@ -2,7 +2,7 @@
 template: main.html
 title: Packages
 description: >-
-  @typeix is 18 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, security, gRPC, Kafka, WebSockets, STOMP and Lambda.
+  @typeix is 19 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, security, gRPC, Kafka, AI, WebSockets, STOMP and Lambda.
 ---
 # Introduction
 Typeix is a fast, unopinionated, minimalist framework for building efficient and scalable applications and libraries.
@@ -32,13 +32,14 @@ below it, so every one can be used on its own.
 | [`@typeix/resty-security`](packages/resty-security.md) | Identity and access rules: one guard chain over every route, login, tokens and JWT. |
 | [`@typeix/resty-grpc`](packages/resty-grpc.md) | gRPC services from a `.proto`, with DI, decorators and per-call injectors. |
 | [`@typeix/resty-kafka`](packages/resty-kafka.md) | Kafka consumers and a producer, with one worker per partition assignment and a dead-letter topic. |
+| [`@typeix/resty-ai`](packages/resty-ai.md) | AI endpoints on the Vercel AI SDK: models as providers, tools as request scoped services, streamed routes. |
 | [`@typeix/resty-aws-lambda`](packages/resty/aws-lambda-integration.md) | Runs a resty application as a Lambda handler. |
 | [`@typeix/cli`](packages/cli.md) | Scaffolding and project maintenance. |
 | [`@typeix/schematics`](packages/schematics.md) | Angular-style generators used by the CLI. |
 
-That is eighteen packages: sixteen runtime libraries and two tooling packages. Six of them — `utils`, `metadata`,
+That is nineteen packages: seventeen runtime libraries and two tooling packages. Six of them — `utils`, `metadata`,
 `di`, `modules`, `router`, `logger` — have no dependency on the web framework and are useful in any TypeScript
-project; `resty` is the framework, and the remaining nine extend it with another transport or another concern.
+project; `resty` is the framework, and the remaining ten extend it with another transport or another concern.
 
 ## How the packages fit together
 
@@ -50,6 +51,7 @@ project; `resty` is the framework, and the remaining nine extend it with another
                               │   resty-security │
                               │   resty-grpc     │
                               │   resty-kafka    │
+                              │   resty-ai       │
                          resty-aws-lambda        │
                                                  │
                     router        modules      logger

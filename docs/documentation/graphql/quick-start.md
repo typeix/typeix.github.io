@@ -20,7 +20,7 @@ router after `pipeServer`.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.1`
+- `@typeix/resty` `^9.6.1`
 - `graphql` `^16.0.0` as a peer dependency
 
 `graphql` is a peer on purpose: two copies of the package in one tree break `instanceof` checks inside the graphql
@@ -38,7 +38,7 @@ npm i @typeix/resty-graphql graphql
 import {createServer} from "http";
 import {pipeServer, Injectable, Inject, Module, RootModule} from "@typeix/resty";
 import {
-  pipeGraphQL, Resolver, Query, Mutation, ObjectType, InputType, Field, Args
+  GraphQLConfiguration, pipeGraphQL, Resolver, Query, Mutation, ObjectType, InputType, Field, Args
 } from "@typeix/resty-graphql";
 
 @ObjectType()
@@ -88,6 +88,7 @@ class BooksResolver {
 class LibraryModule {
 }
 
+@GraphQLConfiguration({path: "/graphql"})
 @RootModule({shared_providers: [], controllers: [], imports: [LibraryModule]})
 class Application {
 }
@@ -95,7 +96,7 @@ class Application {
 async function bootstrap() {
   const server = createServer();
   await pipeServer(server, Application);
-  await pipeGraphQL(server, Application, {path: "/graphql"});
+  await pipeGraphQL(server, Application);
   server.listen(8080);
 }
 ```

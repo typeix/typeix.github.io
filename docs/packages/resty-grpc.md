@@ -21,7 +21,7 @@ opens.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.1`
+- `@typeix/resty` `^9.6.1`
 
 ## Install
 

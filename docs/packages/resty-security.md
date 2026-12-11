@@ -21,7 +21,7 @@ instead of letting a request through.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.1`
+- `@typeix/resty` `^9.6.1`
 
 ## Install
 
@@ -93,8 +93,14 @@ curl -i -u ada:secret http://localhost:3000/articles                  # 200
 curl -i -u ada:secret http://localhost:3000/articles/draft            # 200, holds ROLE_EDITOR
 ```
 
-`pipeServer(server, Application)` is unchanged: the decorator publishes the chain through metadata, and the
+`pipeServer(server, Application)` is unchanged: the decorator contributes the chain during boot, and the
 server reads it. Nothing about the application's bootstrap has to know that security exists.
+
+The mechanism moved in **9.6.1**. The chain used to be published as an
+`APPLICATION_INTERCEPTOR_FACTORIES` entry; it is now contributed as an `after-graph` **bootstrap
+contributor** through `@typeix/modules`, which `createModuleInjector` folds into
+`ServerConfig.interceptors`. The factory key is deprecated but still honored, so no application source
+change is needed — though anything asserting on the old metadata is now watching the wrong channel.
 
 ## How it works
 
@@ -264,7 +270,8 @@ The package page is the map. Each topic has a guide:
 
 | Package | What it contributes |
 |---|---|
-| [`@typeix/resty`](resty.md) | `ServerConfig.interceptors` and `APPLICATION_INTERCEPTOR_FACTORIES` — the hooks the chain is published through |
+| [`@typeix/resty`](resty.md) | `ServerConfig.interceptors` — the list the chain ends up in. Since 9.6.1 it reaches there through `@typeix/modules` bootstrap contributors; `APPLICATION_INTERCEPTOR_FACTORIES` is deprecated but still honored |
+| [`@typeix/modules`](modules.md) | `addBootstrapContributors` / `getBootstrapContributors` — the channel the chain is contributed through since 9.6.1, and the home of `shared_providers` |
 | [`@typeix/resty-swagger`](resty-swagger.md) | `/docs` routes go through `createRouteHandler`, so the same chain covers them |
 | [`@typeix/resty-graphql`](resty-graphql.md) | `/graphql` is covered too; authentication completes before query parsing |
 | [`@typeix/resty-ws`](resty-ws.md) | websocket connections do not pass through the chain; the http handshake and the controller's own injector are where access is decided |

@@ -17,7 +17,7 @@ configured.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.5.1`
+- `@typeix/resty` `^9.6.1`
 
 ## Installing
 
@@ -61,7 +61,7 @@ await pipeStomp(server, ChatModule);           // must run after pipeServer
 `pipeStomp` reads the injector `pipeServer` stored on the root module, so the order is mandatory — the
 same rule as `pipeGraphQL` and `pipeSwagger`.
 
-Full walkthrough: [STOMP guide](../documentation/websockets/stomp.md).
+Full walkthrough: [STOMP guide](../documentation/stomp/usage.md).
 
 ## Configuration
 

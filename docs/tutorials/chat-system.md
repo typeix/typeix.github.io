@@ -410,7 +410,7 @@ reconnect the relay re-sends `SUBSCRIBE` with the previous id, which Artemis rej
 
 ## Where to go next
 
-- [STOMP over WebSockets](../documentation/websockets/stomp.md) — the protocol and the transport options
+- [STOMP over WebSockets](../documentation/stomp/usage.md) — the protocol and the transport options
 - [Security quick start](../documentation/security/quick-start.md) — the chain in its smallest form
 - [Rules](../documentation/security/rules.md) — the rule grammar used by `security-rules.ts`
 - [Modules and the dependency graph](../documentation/fundamentals/modules-and-dependency-graph.md) — `exports`, `shared_providers`, and why order matters

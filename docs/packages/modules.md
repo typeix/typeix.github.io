@@ -43,11 +43,16 @@ npm i @types/node typescript --save-dev
 - `imports` — can only contain modules or module imports
 - `exports` — providers to be exported which are created or imported at module creation
 - `providers` — list of providers that are created at module creation
+- `shared_providers` — providers built **once** on the shared injector, so every module of the application
+  resolves them. Any module may declare them; since 9.6.1 the root module is no longer the only place that
+  can publish something globally. See [Shared providers from any module](#shared-providers-from-any-module).
+
 ```ts
 export interface IModuleMetadata {
   imports?: Array<Function | IProvider>;
   exports?: Array<Function | IProvider>;
   providers: Array<Function | IProvider>;
+  shared_providers?: Array<Function | IProvider>;
 }
 ```
 Extending module decorator in custom projects can be done as following:
@@ -235,6 +240,108 @@ exported one with the same token. `shiftRight` does the same but puts `source` l
 comparison, so merging is linear instead of quadratic.
 
 A module can only export what it declares itself. Re-exporting an import requires listing it in `exports` explicitly.
+
+## Bootstrap contributors
+
+A package that adds a feature to the graph needs somewhere to publish what it built. Before 9.6.1 a
+package wrote a metadata key of its own and hoped a transport read it; `@typeix/resty-security` did exactly
+that with `APPLICATION_INTERCEPTOR_FACTORIES`. Bootstrap contributors replace that with one channel owned
+by this package.
+
+`@typeix/modules` **carries** the contributions, it does not interpret them — a transport decides what an
+entry means.
+
+```ts
+import {addBootstrapContributors, IBootstrapContext, IBootstrapContribution} from "@typeix/modules";
+
+const contributor = (context: IBootstrapContext): IBootstrapContribution => ({
+  providers: [MyService],
+  interceptors: [{provide: GuardChain, useValue: new GuardChain(context.injector)}]
+});
+
+export function MyFeature(config: FeatureConfig): ClassDecorator {
+  return target => {
+    addBootstrapContributors(target, {after: [contributor]});
+  };
+}
+```
+
+### The two phases
+
+| phase | when | what it may use |
+|---|---|---|
+| `before-graph` | after the declared shared providers are built, before any module injector exists | configuration only — `context.injector` is `undefined` |
+| `after-graph` | once the whole import graph is built | anything: scan controllers, read what the application declared, publish on `context.shared` |
+
+A contributor that needs application services therefore has to be `after-graph`. That is why the security
+chain moved to that phase: the authenticator factory resolves providers from the graph.
+
+`context` carries `phase`, `shared` (the injector every module injector descends from — the only place a
+value is visible everywhere), `isSync`, `rootClass`, `config` (opaque, handed in by the transport that
+builds the graph — `@typeix/resty` passes its `ServerConfig`, and this package never reads it), plus
+`moduleInjector` and `injector`, both `undefined` in `before-graph`.
+
+### Reading contributions back
+
+```ts
+import {collectBootstrapContributors, getBootstrapContributors, providersOf, interceptorsOf} from "@typeix/modules";
+
+getBootstrapContributors(Application, "after-graph");   // one class, one phase
+collectBootstrapContributors(Application, "after-graph"); // the whole graph, dependencies first
+providersOf(contribution);      // the providers, whichever form was returned
+interceptorsOf(contribution);   // what a transport consumes; empty for a bare array
+```
+
+`collectBootstrapContributors` walks **dependencies first**, which is what makes an override possible: a
+token contributed by an imported module is installed before the one contributed by the module importing
+it, so the application — the last module visited — ends up owning the binding.
+
+A contributor may also return a **bare provider array** instead of the object form, or return nothing and
+publish by writing to `context.shared` itself.
+
+!!! warning "The synchronous injector cannot await"
+
+    `SyncModuleInjector` has no way to await a contribution, and silently storing a `Promise` is worse
+    than refusing the boot — so `isThenable` is checked and an async contribution under the sync injector
+    fails the boot rather than binding a promise.
+
+## Shared providers from any module
+
+Until 9.6.1 the root module was the only place that could publish something globally. Now **any** module
+in the import graph may declare `shared_providers`, and importing the module is enough for the provider to
+be built on the shared injector where every module injector resolves it:
+
+```ts
+@Module({
+  shared_providers: [AuditService]
+})
+export class AuditModule {}
+```
+
+`collectSharedProviders` walks the graph and deduplicates by token. Three rules, all verified:
+
+- **Order is dependencies first**, the same order the walk uses. Each entry is resolved with no dependency
+  list of its own, because a shared provider may inject a shared provider declared in a module it imports.
+- **The identical declaration repeated is not a conflict** — it is deduplicated. That is what lets a
+  transport keep passing the root list while the graph declares it too.
+- **Two modules declaring different providers for one token fail the boot**, naming both:
+
+  ```text
+  Shared provider AuditService is declared in both AuditModule and FeatureModule, remove one of them
+  ```
+
+  A duplicate global binding is nearly always a mistake, and it is far cheaper to read in a boot message
+  than to debug a value that is silently the wrong instance.
+
+!!! note "The walk is transitive"
+
+    `walkModuleGraph` follows `imports` only, and only through classes that carry `@Module` metadata. A
+    module nothing imports is never visited, so its `shared_providers` are never collected — and a
+    conflicting declaration in it therefore does not throw. If a shared provider seems to have vanished,
+    check that the module is reachable from the root.
+
+Declarations win over the explicit list a transport passes to `createAndResolveSharedProviders`, because
+`createAndResolve` never overwrites a token that is already bound.
 
 ## Boot cost
 

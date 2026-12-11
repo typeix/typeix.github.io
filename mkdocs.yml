@@ -92,7 +92,13 @@ plugins:
         "packages/typeix-resty-socket-io.md": "packages/resty-socket-io.md"
         "packages/typeix-resty-swagger.md": "packages/resty-swagger.md"
         "packages/typeix-resty-graphql.md": "packages/resty-graphql.md"
-        "documentation/websockets.md": "documentation/websockets/websocket.md"
+        "documentation/websockets.md": "documentation/websocket/usage.md"
+        "documentation/websockets/websocket.md": "documentation/websocket/usage.md"
+        "documentation/websockets/socket-io.md": "documentation/socketio/usage.md"
+        "documentation/websockets/stomp.md": "documentation/stomp/usage.md"
+        "documentation/websocket/index.md": "documentation/websocket/usage.md"
+        "documentation/socketio/index.md": "documentation/socketio/usage.md"
+        "documentation/stomp/stomp.md": "documentation/stomp/usage.md"
         "documentation/graphql.md": "documentation/graphql/quick-start.md"
 
 # Customization
@@ -102,7 +108,7 @@ extra:
   # `config.extra.version`; never write the number in theme/ or docs/ again.
   # Anything data-driven below uses the "@version" token, substituted by the
   # template that renders it.
-  version: "9.5.1"
+  version: "9.6.1"
   engines:
     node: "26"
     typescript: "6"
@@ -129,7 +135,7 @@ extra:
         - cd project-name
         - typeix start --watch
     stats:
-      - value: "18"
+      - value: "19"
         label: "packages, one dependency graph"
       - value: "3"
         label: "protocols: http, https, http2"
@@ -213,11 +219,16 @@ extra:
         link: packages/resty-socket-io/
       - name: "@typeix/resty-stomp"
         description: "STOMP 1.2 over WebSockets, in process or relayed to a broker."
+        link: packages/resty-stomp/
       - name: "@typeix/resty-grpc"
         description: "gRPC services from a .proto, one injector per call."
+        link: packages/resty-grpc/
       - name: "@typeix/resty-kafka"
         description: "Kafka consumers and a producer, one worker per partition."
-        link: packages/resty-stomp/
+        link: packages/resty-kafka/
+      - name: "@typeix/resty-ai"
+        description: "AI endpoints on the Vercel AI SDK: models, tools and streamed routes."
+        link: packages/resty-ai/
       - name: "@typeix/resty-security"
         description: "Identity and access rules: one guard chain over every route, login, tokens and JWT."
         link: packages/resty-security/
@@ -289,6 +300,7 @@ nav:
           - Model View Controller: documentation/fundamentals/model-view-controller.md
 
       - Resty:
+          - Usage: documentation/rest/usage.md
           - Quick Start: documentation/rest/quick-start.md
           - Modules: documentation/rest/modules.md
           - Providers: documentation/rest/providers.md
@@ -301,10 +313,13 @@ nav:
               - Unit: documentation/rest/testing/unit.md
 
       - TypeORM:
+          - Usage: documentation/typeorm/usage.md
+          - Quick Start: documentation/typeorm/quick-start.md
           - Relational Database: documentation/typeorm/rdbms.md
           - Mongodb: documentation/typeorm/mongodb.md
 
       - GraphQL:
+          - Usage: documentation/graphql/usage.md
           - Quick Start: documentation/graphql/quick-start.md
           - Types and Fields: documentation/graphql/types-and-fields.md
           - Resolvers: documentation/graphql/resolvers.md
@@ -313,13 +328,28 @@ nav:
           - Unions and Enums: documentation/graphql/unions-and-enums.md
           - Directives: documentation/graphql/directives.md
           - Subscriptions: documentation/graphql/subscriptions.md
+          - Configuration: documentation/graphql/configuration.md
 
-      - WebSockets:
-          - WebSocket: documentation/websockets/websocket.md
-          - Socket.IO: documentation/websockets/socket-io.md
-          - STOMP: documentation/websockets/stomp.md
+      - WebSocket:
+          - Usage: documentation/websocket/usage.md
+          - Quick Start: documentation/websocket/quick-start.md
+          - Socket Events: documentation/websocket/events.md
+          - Testing: documentation/websocket/testing.md
+          - Configuration: documentation/websocket/configuration.md
+      - Socket.IO:
+          - Usage: documentation/socketio/usage.md
+          - Quick Start: documentation/socketio/quick-start.md
+          - Namespaces and Middleware: documentation/socketio/namespaces.md
+          - Configuration: documentation/socketio/configuration.md
+      - STOMP:
+          - Usage: documentation/stomp/usage.md
+          - Quick Start: documentation/stomp/quick-start.md
+          - Controllers and Handlers: documentation/stomp/controllers.md
+          - Parameters: documentation/stomp/parameters.md
+          - Configuration: documentation/stomp/configuration.md
 
       - Security:
+          - Usage: documentation/security/usage.md
           - Quick Start: documentation/security/quick-start.md
           - Rules: documentation/security/rules.md
           - Authenticator: documentation/security/authenticator.md
@@ -350,6 +380,20 @@ nav:
           - Operations: documentation/kafka/operations.md
           - Security: documentation/kafka/security.md
 
+      - AI:
+          - Usage: documentation/ai/usage.md
+          - Quick Start: documentation/ai/quick-start.md
+          - Providers: documentation/ai/providers.md
+          - Controllers and Routes: documentation/ai/controllers.md
+          - Parameters: documentation/ai/parameters.md
+          - Tools: documentation/ai/tools.md
+          - Streaming: documentation/ai/streaming.md
+          - Middleware: documentation/ai/middleware.md
+          - Errors: documentation/ai/errors.md
+          - Security: documentation/ai/security.md
+          - Testing: documentation/ai/testing.md
+          - Configuration: documentation/ai/configuration.md
+
       - Packages:
           - Overview: packages.md
           - "@typeix/resty": packages/resty.md
@@ -361,6 +405,7 @@ nav:
           - "@typeix/resty-security": packages/resty-security.md
           - "@typeix/resty-grpc": packages/resty-grpc.md
           - "@typeix/resty-kafka": packages/resty-kafka.md
+          - "@typeix/resty-ai": packages/resty-ai.md
           - "@typeix/resty-aws-lambda": packages/resty/aws-lambda-integration.md
           - "@typeix/metadata": packages/metadata.md
           - "@typeix/di": packages/di.md
@@ -384,6 +429,7 @@ nav:
       - Chat system: tutorials/chat-system.md
       - REST and gRPC: tutorials/grpc-resty.md
       - REST and Kafka: tutorials/kafka-resty.md
+      - A secured AI agent: tutorials/resty-ai.md
 
   - Benchmarks: benchmarks.md
   - Roadmap: roadmap.md

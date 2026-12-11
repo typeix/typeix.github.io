@@ -2,9 +2,10 @@
 template: main.html
 title: Tutorials
 description: >-
-  Deep dives into eleven complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
+  Deep dives into twelve complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
   code-first GraphQL, OpenAPI documentation, server-side rendering with file uploads, WebSocket,
-  Socket.IO, STOMP or gRPC controllers, a Kafka consumer, a security chain, and a full chat application.
+  Socket.IO, STOMP or gRPC controllers, a Kafka consumer, a security chain, a full chat application,
+  and a secured AI agent whose tools carry their own authorization.
 ---
 
 # Tutorials
@@ -18,7 +19,7 @@ through the stack, and why the code is written the way it is.
 Every starter is deliberately small. There is no generated CRUD layer and no hidden abstraction:
 you can read the whole application in a few minutes, then extend it.
 
-## The eleven starters
+## The twelve starters
 
 | Starter | Surface | Concepts covered |
 |---|---|---|
@@ -33,10 +34,11 @@ you can read the whole application in a few minutes, then extend it.
 | [Chat system](chat-system.md) | REST + HTML + STOMP | One policy gate behind three transports, per-connection socket controllers, store-then-publish ordering, broker relay, sixteen ES modules |
 | [REST and gRPC](grpc-resty.md) | REST + gRPC + OpenAPI | Two protocols on one module graph, a service shared by both, proto-driven boot validation, health and reflection |
 | [REST and Kafka](kafka-resty.md) | REST + Kafka | A producer and a consumer in one process, one worker per partition assignment, at-least-once delivery and the dead-letter topic |
+| [A secured AI agent](resty-ai.md) | REST + AI + OpenAPI | Streaming and buffered model calls, tools with a zod schema, authorization **inside** a tool, a grant plus an argument check, human approval, a middleware ceiling |
 
 ## Common anatomy
 
-All eleven share one bootstrapping shape, which is the single most important pattern to internalise:
+All twelve share one bootstrapping shape, which is the single most important pattern to internalise:
 
 ```ts
 import {pipeServer} from "@typeix/resty";
