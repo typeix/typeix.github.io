@@ -1,0 +1,684 @@
+/*
+ * Documentation pages.
+ *
+ * Loaded on every page except the homepage (see main.html), so it may style
+ * shell elements such as the sidebar and footer navigation. Everything here
+ * works on top of Material's slate scheme; colours are taken from Material's
+ * own custom properties so the accent stays in one place.
+ */
+
+:root {
+    --tx-doc-surface: rgba(255, 255, 255, 0.03);
+    --tx-doc-surface-strong: rgba(255, 255, 255, 0.06);
+    --tx-doc-border: rgba(255, 255, 255, 0.09);
+    --tx-doc-border-strong: rgba(255, 255, 255, 0.18);
+    --tx-doc-radius: 0.6rem;
+}
+
+/* ---------- reading measure ---------- */
+
+.md-content__inner {
+    font-size: 0.79rem;
+    line-height: 1.72;
+}
+
+/* With the secondary TOC removed, content runs the full width of the
+   content column; a soft upper bound only guards ultrawide monitors. */
+.tx-doc-body > p,
+.tx-doc-body > ul,
+.tx-doc-body > ol,
+.tx-doc-body > blockquote {
+    max-width: 80rem;
+}
+
+/* ---------- page header ---------- */
+
+.md-content__inner {
+    /* a whisper of the homepage accent, kept faint enough for body text */
+    background-image: radial-gradient(28rem 9rem at 0 0, rgba(229, 57, 53, 0.07), transparent 72%);
+    background-repeat: no-repeat;
+}
+
+.md-content__inner h1,
+.md-content__inner h2,
+.md-content__inner h3,
+.md-content__inner h4 {
+    /* in-page anchors must not land underneath the sticky header */
+    scroll-margin-top: 4.8rem;
+}
+
+.tx-doc-head {
+    margin-bottom: 1.6rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--tx-doc-border);
+}
+
+.tx-doc-head h1 {
+    margin: 0.35rem 0 0.55rem;
+}
+
+.tx-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem;
+    font-family: var(--md-code-font-family, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.tx-crumbs a,
+.tx-crumbs span {
+    color: var(--md-default-fg-color--light);
+    text-decoration: none;
+    border-bottom: 0;
+}
+
+.tx-crumbs a:hover {
+    color: var(--md-accent-fg-color);
+}
+
+.tx-crumbs__sep {
+    display: inline-flex;
+    align-items: center;
+    color: var(--md-default-fg-color--lighter);
+}
+
+.tx-crumbs__sep svg {
+    width: 0.72rem;
+    height: 0.72rem;
+    fill: currentColor;
+}
+
+.tx-doc-lede {
+    max-width: 46rem;
+    margin: 0 0 0.2rem;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--md-default-fg-color--light);
+}
+
+.tx-doc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    margin-top: 0.85rem;
+    font-family: var(--md-code-font-family, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--md-default-fg-color--lighter);
+}
+
+.tx-doc-meta__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    border-bottom: 0;
+    color: inherit;
+}
+
+.tx-doc-meta__item svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: currentColor;
+    opacity: 0.75;
+}
+
+.tx-doc-meta__link:hover {
+    color: var(--md-accent-fg-color);
+}
+
+/* ---------- headings ---------- */
+
+.md-content__inner h1 {
+    margin-bottom: 0.7rem;
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.022em;
+}
+
+.md-content__inner h2 {
+    margin-top: 2.6rem;
+    padding-top: 0.2rem;
+    font-size: 1.22rem;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    border-top: 1px solid var(--tx-doc-border);
+    padding-top: 1.5rem;
+}
+
+.md-content__inner h3 {
+    margin-top: 2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.006em;
+}
+
+.md-content__inner h4 {
+    margin-top: 1.6rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--md-default-fg-color--light);
+}
+
+/* the permalink icon is noisy when always visible */
+.md-content__inner .headerlink {
+    opacity: 0;
+    transition: opacity 0.12s ease, color 0.12s ease;
+}
+
+.md-content__inner h1:hover .headerlink,
+.md-content__inner h2:hover .headerlink,
+.md-content__inner h3:hover .headerlink,
+.md-content__inner h4:hover .headerlink,
+.md-content__inner .headerlink:focus {
+    opacity: 1;
+    color: var(--md-accent-fg-color);
+}
+
+/* ---------- links ---------- */
+
+.md-content__inner a {
+    text-decoration: none;
+    border-bottom: 1px solid rgba(229, 57, 53, 0.35);
+    transition: border-color 0.12s ease, color 0.12s ease;
+}
+
+.md-content__inner a:hover {
+    border-bottom-color: currentColor;
+}
+
+/* headings and buttons are already visually distinct */
+.md-content__inner h1 a,
+.md-content__inner h2 a,
+.md-content__inner h3 a,
+.md-content__inner .md-button,
+.md-content__inner .headerlink,
+.md-content__inner .footnote-backref {
+    border-bottom: 0;
+}
+
+/* ---------- inline code ---------- */
+
+.md-content__inner code {
+    padding: 0.12em 0.36em;
+    font-size: 0.84em;
+    border-radius: 0.28rem;
+    background: var(--tx-doc-surface-strong);
+    border: 1px solid var(--tx-doc-border);
+}
+
+/* ---------- code blocks ---------- */
+
+.md-content__inner .highlight,
+.md-content__inner pre {
+    margin: 1.15rem 0;
+    border: 1px solid var(--tx-doc-border);
+    border-radius: var(--tx-doc-radius);
+    overflow: hidden;
+}
+
+.md-content__inner .highlight > pre,
+.md-content__inner pre > code {
+    margin: 0;
+    padding: 0.95rem 1.1rem;
+    font-size: 0.74rem;
+    line-height: 1.75;
+}
+
+.md-content__inner pre > code {
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.md-content__inner .highlight > pre {
+    overflow-x: auto;
+}
+
+/* thin scrollbars inside code, the page itself keeps the default */
+.md-content__inner .highlight > pre::-webkit-scrollbar,
+.md-content__inner pre::-webkit-scrollbar {
+    height: 8px;
+}
+
+.md-content__inner .highlight > pre::-webkit-scrollbar-thumb,
+.md-content__inner pre::-webkit-scrollbar-thumb {
+    background: var(--tx-doc-border-strong);
+    border-radius: 4px;
+}
+
+/* copy button injected by `content.code.copy` */
+.md-content__inner .md-clipboard {
+    color: var(--md-default-fg-color--lighter);
+    border-radius: 0.3rem;
+    transition: color 0.12s ease, background 0.12s ease;
+}
+
+.md-content__inner .md-clipboard:hover {
+    color: var(--md-default-fg-color);
+    background: var(--tx-doc-surface-strong);
+}
+
+/* ---------- tables ---------- */
+
+.md-content__inner table:not([class]) {
+    display: table;
+    width: 100%;
+    margin: 1.2rem 0;
+    font-size: 0.74rem;
+    border: 1px solid var(--tx-doc-border);
+    border-radius: var(--tx-doc-radius);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+}
+
+.md-content__inner table:not([class]) thead {
+    background: var(--tx-doc-surface-strong);
+}
+
+.md-content__inner table:not([class]) th {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--md-default-fg-color--light);
+    border-bottom: 1px solid var(--tx-doc-border);
+}
+
+.md-content__inner table:not([class]) td {
+    padding: 0.55rem 0.8rem;
+    vertical-align: top;
+    border-top: 1px solid var(--tx-doc-border);
+}
+
+.md-content__inner table:not([class]) tbody tr:first-child td {
+    border-top: 0;
+}
+
+.md-content__inner table:not([class]) tbody tr:hover {
+    background: var(--tx-doc-surface);
+}
+
+/* an empty header cell (| | |) should not paint a stripe over the first
+   column heading-less tables, which several reference pages use */
+.md-content__inner table:not([class]) thead th:empty {
+    background: none;
+}
+
+/* ---------- lists ---------- */
+
+.md-content__inner ul li,
+.md-content__inner ol li {
+    margin-bottom: 0.35em;
+}
+
+.md-content__inner ul li::marker {
+    color: var(--md-accent-fg-color);
+}
+
+.md-content__inner ol li::marker {
+    color: var(--md-default-fg-color--lighter);
+    font-weight: 600;
+}
+
+/* ---------- blockquotes ---------- */
+
+.md-content__inner blockquote {
+    margin: 1.2rem 0;
+    padding: 0.15rem 0 0.15rem 1rem;
+    color: var(--md-default-fg-color--light);
+    border-left: 2px solid var(--md-accent-fg-color);
+}
+
+/* ---------- admonitions ---------- */
+
+.md-content__inner .admonition,
+.md-content__inner details {
+    margin: 1.3rem 0;
+    font-size: 0.76rem;
+    border: 1px solid var(--tx-doc-border);
+    border-left-width: 3px;
+    border-radius: var(--tx-doc-radius);
+    box-shadow: none;
+    background: var(--tx-doc-surface);
+}
+
+.md-content__inner .admonition-title,
+.md-content__inner summary {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    background: transparent;
+}
+
+.md-content__inner .admonition > :last-child,
+.md-content__inner details > :last-child {
+    padding-bottom: 0.85rem;
+}
+
+.md-content__inner .admonition p,
+.md-content__inner details p {
+    margin-left: 0.9rem;
+    margin-right: 0.9rem;
+}
+
+/* ---------- horizontal rules ---------- */
+
+.md-content__inner hr {
+    margin: 2.2rem 0;
+    border-bottom: 1px solid var(--tx-doc-border);
+}
+
+/* ---------- sidebar ---------- */
+
+.md-nav__link {
+    border-radius: 0.3rem;
+    transition: color 0.12s ease, background 0.12s ease;
+}
+
+.md-nav__link:hover {
+    background: var(--tx-doc-surface);
+}
+
+.md-nav--primary .md-nav__item > .md-nav__link--active,
+.md-nav--primary .md-nav__link--active {
+    font-weight: 600;
+}
+
+/* accent bar on the item that is currently open */
+.md-nav--primary .md-nav__item--active > .md-nav__link {
+    color: var(--md-accent-fg-color);
+}
+
+.md-nav__item--nested > .md-nav__link,
+.md-nav__item > .md-nav__link {
+    padding: 0.3rem 0.4rem;
+}
+
+/* ---------- table of contents ---------- */
+
+.md-nav--secondary .md-nav__link {
+    font-size: 0.68rem;
+    padding: 0.2rem 0.4rem;
+}
+
+.md-nav--secondary .md-nav__link--active {
+    color: var(--md-accent-fg-color);
+    font-weight: 600;
+}
+
+/* ---------- previous / next footer ---------- */
+
+.md-footer__inner {
+    padding-bottom: 1.4rem;
+}
+
+.md-footer__link {
+    border-radius: var(--tx-doc-radius);
+    transition: background 0.12s ease;
+}
+
+.md-footer__link:hover {
+    background: var(--tx-doc-surface);
+}
+
+/* pager cards */
+.tx-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-top: 2.2rem;
+}
+
+.tx-pager__link {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    background: var(--tx-doc-surface);
+    border: 1px solid var(--tx-doc-border);
+    border-radius: var(--tx-doc-radius);
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+
+.tx-pager__link:hover {
+    background: var(--tx-doc-surface-strong);
+    border-color: var(--tx-doc-border-strong);
+    transform: translateY(-2px);
+}
+
+.tx-pager__link--next {
+    grid-column: 2;
+}
+
+.tx-pager__link--next .md-footer__title {
+    text-align: right;
+}
+
+.tx-pager__link .md-footer__direction {
+    font-family: var(--md-code-font-family, ui-monospace, Menlo, monospace);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--md-default-fg-color--lighter);
+}
+
+.tx-pager__link .md-ellipsis {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.tx-pager__link .md-footer__button {
+    margin: 0 0.85rem 0 0;
+    color: var(--md-accent-fg-color);
+    opacity: 0.8;
+}
+
+.tx-pager__link--next .md-footer__button {
+    margin: 0 0 0 0.85rem;
+}
+
+/* ---------- footer brand bar ---------- */
+
+.tx-foot {
+    border-top: 1px solid var(--tx-doc-border);
+    background: var(--tx-doc-surface);
+}
+
+.tx-foot__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 1.5rem;
+    padding-top: 1.1rem;
+    padding-bottom: 1.1rem;
+    font-size: 0.68rem;
+    color: var(--md-default-fg-color--light);
+}
+
+.tx-foot__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    color: var(--md-default-fg-color);
+}
+
+.tx-foot__brand img {
+    width: 1.15rem;
+    height: 1.15rem;
+    opacity: 0.9;
+}
+
+.tx-foot__sep {
+    color: var(--md-default-fg-color--lighter);
+}
+
+.tx-foot__links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.05rem;
+}
+
+.tx-foot__links a {
+    color: var(--md-default-fg-color--light);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.tx-foot__links a:hover {
+    color: var(--md-accent-fg-color);
+    border-bottom-color: currentColor;
+}
+
+/* ---------- sidebar ---------- */
+
+.md-nav--primary .md-nav__title {
+    font-size: 0.7rem;
+}
+
+/* active top-level section ("Documentation"): a static, de-emphasised label */
+.md-nav--primary .md-nav__item--section > .md-nav__link {
+    font-family: var(--md-code-font-family, ui-monospace, Menlo, monospace);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--md-default-fg-color--lighter);
+}
+
+.md-nav--primary .md-nav__item--section > .md-nav__link:hover {
+    color: var(--md-default-fg-color--light);
+}
+
+/* collapsible section headers — the click-to-expand dropdown toggles */
+.md-nav--primary .md-nav__item--nested:not(.md-nav__item--section) > .md-nav__link {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--md-default-fg-color);
+    cursor: pointer;
+}
+
+.md-nav--primary .md-nav__item--nested:not(.md-nav__item--section) > .md-nav__link:hover,
+.md-nav--primary .md-nav__item--nested:not(.md-nav__item--section).md-nav__item--active > .md-nav__link {
+    color: var(--md-accent-fg-color);
+}
+
+/* chevron: dim when idle, accent when the section is open or hovered */
+.md-nav--primary .md-nav__item--nested:not(.md-nav__item--section) > .md-nav__link .md-nav__icon {
+    color: var(--md-default-fg-color--lighter);
+}
+
+.md-nav--primary .md-nav__item--nested:not(.md-nav__item--section) > .md-nav__link:hover .md-nav__icon,
+.md-nav--primary .md-nav__item--nested:not(.md-nav__item--section).md-nav__item--active > .md-nav__link .md-nav__icon {
+    color: var(--md-accent-fg-color);
+}
+
+/* indent the dropdown list under an expanded header */
+.md-nav--primary .md-nav__item--nested:not(.md-nav__item--section) > .md-nav > .md-nav__list {
+    padding-left: 0.55rem;
+    border-left: 1px solid var(--tx-doc-border);
+    margin-left: 0.35rem;
+}
+
+/* active page: accent rail inside the pill */
+.md-nav--primary .md-nav__link--active {
+    position: relative;
+    padding-left: 0.65rem;
+    background: var(--tx-doc-surface-strong);
+}
+
+.md-nav--primary .md-nav__link--active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--md-accent-fg-color);
+}
+
+/* ---------- table of contents card ---------- */
+
+.md-nav--secondary {
+    padding: 0.7rem 0.8rem 0.85rem;
+    border: 1px solid var(--tx-doc-border);
+    border-radius: var(--tx-doc-radius);
+    background: var(--tx-doc-surface);
+}
+
+.md-nav--secondary > .md-nav__title {
+    padding: 0 0 0.4rem;
+    font-family: var(--md-code-font-family, ui-monospace, Menlo, monospace);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--md-default-fg-color--lighter);
+    background: none;
+    box-shadow: none;
+    border: 0;
+}
+
+.md-nav--secondary .md-nav__list {
+    padding: 0;
+}
+
+/* ---------- selection ---------- */
+
+.md-content__inner ::selection {
+    background: rgba(229, 57, 53, 0.28);
+}
+
+/* ---------- responsive ---------- */
+
+@media screen and (max-width: 76.25em) {
+    .md-content__inner h1 {
+        font-size: 1.6rem;
+    }
+}
+
+@media screen and (max-width: 60em) {
+    .tx-pager {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 1.4rem;
+    }
+
+    .tx-pager__link--next {
+        grid-column: 1;
+    }
+
+    .tx-doc-meta {
+        font-size: 0.58rem;
+    }
+
+    .md-nav--secondary {
+        border: 0;
+        padding: 0;
+        background: none;
+    }
+}
+
+@media screen and (max-width: 44.9375em) {
+    .md-content__inner table:not([class]) {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .tx-doc-lede {
+        font-size: 0.82rem;
+    }
+}
