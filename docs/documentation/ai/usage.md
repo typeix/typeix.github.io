@@ -146,6 +146,16 @@ class TokenMeter {
 Returning `undefined` continues the chain; returning a value ends it. That is resty's rule and it
 applies here unchanged.
 
+```bash
+curl -i -N -H 'x-request-id: trace-1' http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"hi"}]}'
+# < x-request-id: trace-1
+```
+
+The interceptor copied the header it was handed onto the response, which is how a caller can see that
+it ran at all.
+
 ## Calling a model outside a route
 
 The engine holds no request state — everything per call arrives in its input — so one instance serves

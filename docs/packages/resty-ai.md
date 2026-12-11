@@ -17,13 +17,14 @@ interceptors cover them like any other endpoint.
 
 !!! info "Release"
 
-    `@typeix/resty-ai` arrived in **Typeix 9.6.0** and is current at **9.6.1**, which publishes its
-    services on the shared injector during boot so a controller in any module can inject them.
+    `@typeix/resty-ai` arrived in **Typeix 9.6.0** and is current at **9.6.3**. Since **9.6.1** it
+    publishes its services on the shared injector during boot, so a controller in any module can inject
+    them.
 
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.6.1`
+- `@typeix/resty` `^9.6.3`
 - `ai` `^7.0.0`
 
 ## Install
@@ -214,7 +215,7 @@ Four properties follow from that shape:
 |---|---|
 | [`@typeix/resty`](resty.md) | `pipeAI` reuses the module injector `pipeServer` built, and registers routes through its pipeline |
 | [`@typeix/resty-security`](resty-security.md) | the guard chain covers the AI routes; `AiRequestContext.identity()` reads what it resolved |
-| [`@typeix/resty-swagger`](resty-swagger.md) | the AI routes are registered on the same router as the application's |
+| [`@typeix/resty-swagger`](resty-swagger.md) | the AI routes share the application's router, but they are **not documented** — `pipeAI` registers a raw rule with no controller metadata, and the document is built from that metadata. Both `scanRoutes` and `getRouteDefinitions` miss them |
 | [`@typeix/di`](di.md) | the request injector and the per request tool scope |
 | [`ai`](https://ai-sdk.dev) | the SDK: `streamText`, `generateText`, `tool()`, the provider registry and the UI message stream |
 

@@ -13,7 +13,7 @@ package to install — TypeORM is wired in as ordinary providers.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.6.1`
+- `@typeix/resty` `^9.6.3`
 - `typeorm` and a database driver
 - a database to talk to
 

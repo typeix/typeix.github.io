@@ -14,7 +14,7 @@ endpoint is mounted on the resty router after `pipeServer`, following the same c
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.6.1`
+- `@typeix/resty` `^9.6.3`
 - `graphql` `^16.0.0` as a peer dependency
 
 `graphql` is a peer on purpose: two copies of the package in one tree break `instanceof` checks inside the graphql

@@ -20,8 +20,9 @@ what is not built yet. Everything listed as planned is a real gap, not a teaser;
 
 ## Latest release
 
-**9.6.1** is a maintenance release on top of 9.6.0. Nothing was removed and an application written
-against 9.6.0 needs no source change; three internals moved:
+**9.6.3** is the current release and a maintenance one — **9.6.2 was skipped**. Nothing was removed
+and an application written against 9.6.0 or 9.6.1 needs no source change; the last functional change
+is **9.6.1**, which moved three internals:
 
 - `@typeix/resty-security` installs its guard chain through `@typeix/modules` **bootstrap contributors**
   rather than an `APPLICATION_INTERCEPTOR_FACTORIES` metadata key. `createModuleInjector` folds those

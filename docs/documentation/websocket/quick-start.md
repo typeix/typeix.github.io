@@ -12,7 +12,7 @@ Five steps from an empty project to a socket that echoes.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.6.1`
+- `@typeix/resty` `^9.6.3`
 - `ws` as a peer, plus its types for a TypeScript application
 
 ## 1. Install

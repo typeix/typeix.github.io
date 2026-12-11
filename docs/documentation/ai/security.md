@@ -47,6 +47,18 @@ guard chain **before** the payload is buffered and before a model is called. The
 authenticators and the difference between 401 and 403 are in the
 [security documentation](../security/quick-start.md).
 
+```bash
+# no credential: 401, and no model was called
+curl -i -X POST http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"hi"}]}'
+
+# the same request with a credential the store accepts
+curl -i -N -u ada:secret http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"hi"}]}'
+```
+
 ## Per route rules
 
 `@Guard()` is a resty method decorator, and resty picks method interceptors up from the route
@@ -73,6 +85,16 @@ export class AgentController {
 A rule that does not hold ends the request inside the chain, so the handler never runs, no payload is
 buffered and no model is called.
 
+```bash
+# identified, but without SUPPORT_REFUND
+curl -i -u ada:secret -X POST http://localhost:8080/agent/refund \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"refund ORD-42"}]}'
+```
+
+**403**, and nothing downstream ran. An anonymous request does not even reach the rule:
+`anyRequest("identified()")` refuses it with **401** first.
+
 ## Controller wide interceptors
 
 `@AIController({interceptors})` joins the chain of that controller's routes only — the same option
@@ -95,6 +117,16 @@ The chain runs **before** the wrapper builds the model call, and the wrapper pub
 `AI_SCOPE` and `AI_OPTIONS` before it hands the request to resty — so an interceptor can read all
 three. Returning `undefined` continues the chain; returning a value ends it, which is how a gating
 interceptor refuses.
+
+```bash
+curl -i -N http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"hi"}]}'
+# < x-route: /agent/support
+```
+
+The header the interceptor set is on the response, which is the quickest way to see that the chain ran
+for this route at all.
 
 ## Reading the identity
 

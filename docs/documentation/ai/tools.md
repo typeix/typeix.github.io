@@ -42,6 +42,21 @@ export class OrderTools {
 The toolset goes into the module's `providers`, or into `@AIController({providers})` when only the
 routes of one controller should reach it.
 
+A request never calls a tool — the model does, by name — so the way to test one is to ask a route that
+enabled it:
+
+```bash
+curl -N http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"where is ORD-42"}]}'
+```
+
+```text
+data: {"type":"tool-input-available","toolCallId":"call_1","toolName":"order.find","input":{"id":"ORD-42"}}
+```
+
+That line is the proof: the tool the model picked and the input it chose, before the tool runs.
+
 | option | meaning |
 |---|---|
 | `@AiToolset({prefix})` | prefix every tool name of the class with it — `"."` by convention |
@@ -125,6 +140,20 @@ Unset means every tool in the application. A name that matches nothing leaves th
 at all, which is not an error — a route that declares a tool it cannot reach is caught at boot by the
 capability check instead.
 
+```bash
+# this route allows order.find only, so ask it for the refund
+curl -N http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"refund ORD-42"}]}'
+```
+
+```text
+data: {"type":"tool-input-error","toolCallId":"call_2","toolName":"order.refund","errorText":"Model tried to call unavailable tool 'order.refund'. Available tools: order.find."}
+```
+
+The `errorText` names the tools the route actually sent, which is the cheapest way to debug an
+allowlist.
+
 Tool names must be **unique across the application**, because the model calls them by name. Two
 toolsets declaring `order.find` fail the boot rather than silently shadowing each other:
 
@@ -148,6 +177,17 @@ async refund(input: Refund): Promise<object> {
   return this.orders.refund(input.id, input.reason);
 }
 ```
+
+```bash
+curl -N http://localhost:8080/agent/refund \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"refund ORD-42, the cover is torn"}]}'
+```
+
+The stream carries a `tool-approval-request` part and waits. The client answers with a
+`tool-approval-response` message carrying the approval — that is what `useChat` does — and only then
+does the tool run. A denial surfaces as `tool-output-denied`, and the model gets a round trip to
+react to it.
 
 The approval map is built from the tools **this route** enabled, so a tool another route left out
 never asks for approval here. See [Security](security.md) for the operator side.

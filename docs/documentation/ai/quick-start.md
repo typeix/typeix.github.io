@@ -13,7 +13,7 @@ snippet below is the shape the package's own end to end spec boots.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.6.1`
+- `@typeix/resty` `^9.6.3`
 - an API key, or a local server to talk to
 
 ## 1. Install

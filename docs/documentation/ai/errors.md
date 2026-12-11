@@ -22,6 +22,17 @@ are gone and the failure has to be reported inside the stream.
 {"message": "The service is unavailable.", "statusCode": 500, "correlationId": "2c1d6081"}
 ```
 
+```bash
+curl -i http://localhost:8080/agent/classify \
+  -H 'content-type: application/json' \
+  -d '{"prompt":"hello"}'
+# HTTP/1.1 500 Internal Server Error
+# {"message":"The service is unavailable.","statusCode":500,"correlationId":"2c1d6081"}
+```
+
+The status and the body arrive together, because the call failed while it was still being built — no
+chunk had been written, so the status was still changeable.
+
 The body travels back through the router like any other result, so it is serialised, logged and
 covered by the framework's error pipeline.
 
@@ -43,6 +54,20 @@ The status is gone with it, so the failure is reported by the stream itself:
 data: {"type":"error","errorText":"The service is unavailable."}
 data: [DONE]
 ```
+
+```bash
+curl -i -N http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"where is ORD-42"}]}'
+# HTTP/1.1 200 OK
+# content-type: text/event-stream
+# data: {"type":"text-start","id":"0"}
+# data: {"type":"error","errorText":"The service is unavailable."}
+# data: [DONE]
+```
+
+A provider that fails after it has produced its first delta gives exactly this: a **200** that turns
+into an error part, because by then the headers are gone.
 
 The response stays a **200** — the headers were already flushed — and the client reads the error from
 the stream like any other part. A second body written at that point would corrupt the stream, so
@@ -98,6 +123,17 @@ buffered**, and a payload over it is refused with 413:
 ```json
 {"message": "@typeix/resty-ai: payload of 48211 bytes exceeds the limit of 32768", "statusCode": 413}
 ```
+
+```bash
+curl -i -H 'content-type: application/json' --data-binary @big.json \
+  http://localhost:8080/agent/support
+# HTTP/1.1 413 Payload Too Large
+# {"message":"@typeix/resty-ai: payload of 40047 bytes exceeds the limit of 32768","statusCode":413}
+```
+
+`big.json` is the payload [Parameters](parameters.md) writes. `--data-binary @file` declares a content
+length, and that is what this check reads — send the same body chunked instead and no length is
+declared, so the request falls through to the per parameter `limit` and is refused there with a 400.
 
 A chunked request declares no length and is left to the per parameter `limit` of `@Messages()`, which
 the body decoder applies while reading — so a large payload is refused either way, at a different

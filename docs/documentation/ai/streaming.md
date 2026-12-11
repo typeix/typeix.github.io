@@ -27,6 +27,19 @@ async support(@Messages() messages: Array<any>): Promise<void> {
 }
 ```
 
+```bash
+curl -N http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"where is ORD-42"}]}'
+```
+
+```text
+Order ORD-42 has shipped.
+```
+
+No `data:` prefix and no chunk types — `text/plain`, so a pipe, a proxy that only forwards bytes or a
+server rendered page sees the answer as it is generated.
+
 Set it per route, or application wide with `@AIConfiguration({stream: "text"})`. A route wins.
 
 `"ui"` is what the SDK's client helpers read. `"text"` is for a client that does not speak the UI
@@ -145,6 +158,19 @@ async notes(): Promise<AsyncIterable<any>> {
 }
 ```
 
+```bash
+curl -N -X POST http://localhost:8080/agent/notes
+```
+
+```text
+data: {"type":"text-start","id":"0"}
+data: {"type":"text-delta","id":"0","delta":"first"}
+data: {"type":"text-end","id":"0"}
+```
+
+The route declares no parameter, so there is no body to send — but `-X POST` is still needed, because
+curl defaults to `GET` and both decorators are `POST` only.
+
 !!! warning "UI chunks cannot be sent as a text stream"
 
     A handler that returns UI message chunks on a `stream: "text"` route fails with
@@ -184,6 +210,17 @@ async support(@Messages() messages: Array<any>, @AiContext() ctx: AiRequestConte
 
 Passing `abortSignal` through is only needed when the handler builds the call itself; the wrapper
 does it for the call it builds.
+
+```bash
+# hang up after two seconds
+curl -N --max-time 2 http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"count to a thousand, one number per line"}]}'
+```
+
+`--max-time` makes curl give up and close the connection, which is the `close` without
+`writableEnded` the wrapper watches for. A provider that honours the signal stops generating and
+takes the tool loop with it; one that ignores `abortSignal` keeps going.
 
 ## What bounds a response
 

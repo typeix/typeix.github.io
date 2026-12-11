@@ -31,6 +31,18 @@ export class AgentController {
 }
 ```
 
+Both are `POST`, and both answer from a shell — `-N` keeps curl from buffering the stream:
+
+```bash
+curl -N http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"where is ORD-42"}]}'
+
+curl http://localhost:8080/agent/classify \
+  -H 'content-type: application/json' \
+  -d '{"prompt":"hello"}'
+```
+
 | option | meaning |
 |---|---|
 | `path` | mount path of the controller, appended to the module path |
@@ -62,6 +74,16 @@ class AgentController {
 
 A trailing slash is dropped and a missing leading one is added, so `/agent/`, `agent` and `/agent`
 are the same mount.
+
+```bash
+curl -N http://localhost:8080/v1/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"hi"}]}'
+
+curl -N http://localhost:8080/v1/agent/triage \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"hi"}]}'
+```
 
 ## The two methods
 

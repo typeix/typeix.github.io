@@ -92,8 +92,17 @@ Three pipes, in an order that matters:
 ```ts
 const serverInjector = await pipeServer(http, Application);   // the module injector, the routes
 await pipeAI(http, Application);                              // the @Chat / @Complete routes
-await pipeSwagger(http, Application);                         // the document, last
+await pipeSwagger(http, Application);                         // the document, last — see the caveat below
 ```
+
+!!! warning "`pipeSwagger` does not document the AI routes"
+
+    `/docs` lists the five resty routes and **no** `/agent/*` route. `pipeAI` registers each one as a raw
+    router rule (`router.post(path, handler, injector)`), which is why the security chain covers it, but the
+    rule carries no controller metadata — and resty-swagger builds its document from exactly that. Both
+    `scanRoutes` and `getRouteDefinitions` return the same five paths, so switching APIs does not help.
+
+    The routes work and are secured; only the document misses them. Exercising them means curl or a spec.
 
 `pipeAI` registers through resty's own `createRouteHandler`, **not** through a bare `router.post`. That
 single detail is why the security chain covers the AI endpoints: a handler registered directly would

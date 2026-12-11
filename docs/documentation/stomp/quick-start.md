@@ -12,7 +12,7 @@ Six steps from an empty project to a client that connects, subscribes and receiv
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.6.1`
+- `@typeix/resty` `^9.6.3`
 - a STOMP client — a browser one, or `@stomp/stompjs`
 
 ## 1. Install

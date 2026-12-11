@@ -36,6 +36,25 @@ export class AgentController {
 }
 ```
 
+Each route is a `POST`, and the payload is the only thing a caller has to get right:
+
+```bash
+curl -N http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"hi"}]}'
+
+curl http://localhost:8080/agent/classify \
+  -H 'content-type: application/json' \
+  -d '{"prompt":"hello"}'
+
+curl -N http://localhost:8080/agent/any \
+  -H 'content-type: application/json' \
+  -d '[{"role":"user","content":"hi"}]'
+```
+
+The last one sends the list itself rather than an object carrying it — both envelopes reach
+`@Messages()`, as below.
+
 ## Why they are built on `@Body()`
 
 `@Messages()` and `@Prompt()` are resty's `@Body()` with a `transform`. That is not an implementation
@@ -88,6 +107,21 @@ The refusals, all of them 400 unless stated:
 | not JSON | `@Body: transform failed: payload is not valid JSON: …` |
 | no list | `@Body: transform failed: the payload must be an array of messages or an object with a "messages" array` |
 | a member without a role | `@Body: transform failed: every message must be an object carrying a role` |
+
+```bash
+# nothing sent
+curl -i -X POST http://localhost:8080/agent/support -H 'content-type: application/json'
+
+# a content type the parameter does not accept
+curl -i -X POST http://localhost:8080/agent/support -H 'content-type: text/plain' -d 'hi'
+
+# a payload over the 32 KiB limit — written once, and reused for the 413 below
+python3 -c 'import json; print(json.dumps({"messages": [{"role": "user", "content": "a" * 40000}]}))' > big.json
+curl -i -H 'content-type: application/json' --data-binary @big.json http://localhost:8080/agent/support
+```
+
+When the application also declares `limits.maxBodyBytes`, that last payload is refused earlier still —
+with **413**, read off the content length before anything is buffered. See [Errors](errors.md).
 
 ## `@Prompt()`
 
@@ -163,6 +197,16 @@ async support(@Messages() messages: Array<any>, @AiContext() ctx: AiRequestConte
   return this.ai.stream({messages, system: `Answer as a support agent for ${user.tenant}.`});
 }
 ```
+
+```bash
+curl -i -X POST http://localhost:8080/agent/support \
+  -H 'content-type: application/json' \
+  -d '{"messages":[{"role":"user","content":"hi"}]}'
+# {"message":"unauthenticated","statusCode":401}
+```
+
+That 401 is the handler's own, and it is a different incident from the guard chain's: the chain
+refuses before the handler runs, this one decides inside it.
 
 !!! warning "Returning nothing from a `@Chat` method is not a refusal"
 
