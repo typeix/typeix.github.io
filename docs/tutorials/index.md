@@ -2,7 +2,7 @@
 template: main.html
 title: Tutorials
 description: >-
-  Deep dives into twelve complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
+  Deep dives into thirteen complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
   code-first GraphQL, OpenAPI documentation, server-side rendering with file uploads, WebSocket,
   Socket.IO, STOMP or gRPC controllers, a Kafka consumer, a security chain, a full chat application,
   and a secured AI agent whose tools carry their own authorization.
@@ -19,7 +19,7 @@ through the stack, and why the code is written the way it is.
 Every starter is deliberately small. There is no generated CRUD layer and no hidden abstraction:
 you can read the whole application in a few minutes, then extend it.
 
-## The twelve starters
+## The thirteen starters
 
 | Starter | Surface | Concepts covered |
 |---|---|---|
@@ -35,10 +35,11 @@ you can read the whole application in a few minutes, then extend it.
 | [REST and gRPC](grpc-resty.md) | REST + gRPC + OpenAPI | Two protocols on one module graph, a service shared by both, proto-driven boot validation, health and reflection |
 | [REST and Kafka](kafka-resty.md) | REST + Kafka | A producer and a consumer in one process, one worker per partition assignment, at-least-once delivery and the dead-letter topic |
 | [A secured AI agent](resty-ai.md) | REST + AI + OpenAPI | Streaming and buffered model calls, tools with a zod schema, authorization **inside** a tool, a grant plus an argument check, human approval, a middleware ceiling |
+| [A cached catalogue](api-caching.md) | REST + OpenAPI | `@Cached` / `@CacheWrite` / `@CacheDrop` as method interceptors, three policies over two stores, negative caching, a conditional key, tag and generation invalidation |
 
 ## Common anatomy
 
-All twelve share one bootstrapping shape, which is the single most important pattern to internalise:
+All thirteen share one bootstrapping shape, which is the single most important pattern to internalise:
 
 ```ts
 import {pipeServer} from "@typeix/resty";
@@ -88,17 +89,22 @@ need, with the credentials already committed in each `src/ormconfig.json`:
 
 | Service | Image | Credentials | Used by |
 |---|---|---|---|
-| `postgres` | `postgres:16-alpine` | `postgres` / `admin`, database `typeix` | `api-typeorm-sql`, `graphql-typeorm-sql` |
-| `mongo` | `mongo:7` | no auth, database `typeix` | `api-typeorm-mongo` |
+| `postgres` | `postgres:16-alpine` | `postgres` / `admin`, database `typeix` | `api-typeorm-sql`, `graphql-typeorm-sql`, `chat-system` |
+| `mongo` | `mongo:7` | no auth, database `typeix` | `api-typeorm-mongo`, `resty-ai` |
+| `activemq` | `apache/activemq-artemis:2.44.0` | `artemis` / `artemis`, console on 8161 | `chat-system` (STOMP relay on 61613) |
+| `kafka` | `apache/kafka:4.1.0` | none, plain text on 9092 | nothing yet — provisioned ahead of a kafka starter |
+| `redis` | `redis:7-alpine` | no auth, database 0 | `api-caching` (the `listing` policy) |
 
 ```shell
 docker compose up -d postgres    # only what the starter you run needs
 docker compose up -d mongo
+docker compose up -d redis
 docker compose down              # keep volumes
 docker compose down -v           # drop the schema and start clean
 ```
 
-Only two starters need a database. The remaining six start with no external service:
+Only five starters talk to a service, and **only one degrades without it**: `api-caching` boots and serves
+on the in-process store when no Redis is listening. The remaining starters need no external service:
 
 ```shell
 cd resty-starters/ts-graphql && npm install && npm run start

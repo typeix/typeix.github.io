@@ -442,6 +442,7 @@ nav:
       - REST and gRPC: tutorials/grpc-resty.md
       - REST and Kafka: tutorials/kafka-resty.md
       - A secured AI agent: tutorials/resty-ai.md
+      - A cached catalogue: tutorials/api-caching.md
 
   - Benchmarks: benchmarks.md
   - Roadmap: roadmap.md
