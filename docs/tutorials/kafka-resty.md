@@ -56,13 +56,18 @@ The service keeps two ledgers — what was published and what was consumed — s
 ## Boot order
 
 ```ts
-const brokers = [process.env.KAFKA_BROKERS ?? "localhost:9092"];
-await ensureTopic(brokers, "kafka-resty-bootstrap");   // before the consumers subscribe
+async function bootstrap() {
+  const brokers = [process.env.KAFKA_BROKERS ?? "localhost:9092"];
+  await ensureTopic(brokers, "kafka-resty-bootstrap");   // before the consumers subscribe
 
-const http = createServer();
-await pipeServer(http, AppModule);
-const kafka = await pipeKafka(AppModule);
-await pipeSwagger(http, AppModule, {path: "/docs", yaml: true});
+  const http = createServer();
+  await pipeServer(http, AppModule);
+  const kafka = await pipeKafka(AppModule);
+  await pipeSwagger(http, AppModule, {path: "/docs", yaml: true});
+  http.listen(8080);
+}
+
+bootstrap();
 ```
 
 `pipeKafka` takes **no server and no port**, unlike `pipeGrpc`. Kafka has no inbound listener: the broker

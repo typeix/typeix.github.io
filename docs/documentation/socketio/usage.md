@@ -41,10 +41,14 @@ import {pipeWebSocket} from "@typeix/resty-socket-io";
 @RootModule({shared_providers: [], controllers: [ChatController]})
 class Application {}
 
-const server = createServer();
-await pipeServer(server, Application);
-await pipeWebSocket(server, Application);
-server.listen(3000);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  await pipeWebSocket(server, Application);
+  server.listen(3000);
+}
+
+bootstrap();
 ```
 
 `pipeWebSocket` must run **after** `pipeServer`: it reads the module injector stored on the root module

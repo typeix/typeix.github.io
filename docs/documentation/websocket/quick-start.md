@@ -92,10 +92,14 @@ import {pipeServer} from "@typeix/resty";
 import {pipeWebSocket} from "@typeix/resty-ws";
 import {Application} from "./application";
 
-const server = createServer();
-await pipeServer(server, Application);
-await pipeWebSocket(server, Application);
-server.listen(3000);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  await pipeWebSocket(server, Application);
+  server.listen(3000);
+}
+
+bootstrap();
 ```
 
 The order is mandatory: `pipeWebSocket` reads the module injector `pipeServer` stored on the root

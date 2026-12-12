@@ -61,12 +61,16 @@ they are registered separately — one as a REST route, one as a proto service.
 ## Boot order
 
 ```ts
-const http = createServer();
-await pipeServer(http, AppModule);                       // builds the module injector
-const grpc = grpcServer();
-const {port} = await pipeGrpc(grpc, AppModule, {port});  // reuses that injector
-await pipeSwagger(http, AppModule, {path: "/docs", yaml: true});
-http.listen(8080);
+async function bootstrap() {
+  const http = createServer();
+  await pipeServer(http, AppModule);                       // builds the module injector
+  const grpc = grpcServer();
+  const {port} = await pipeGrpc(grpc, AppModule, {port});  // reuses that injector
+  await pipeSwagger(http, AppModule, {path: "/docs", yaml: true});
+  http.listen(8080);
+}
+
+bootstrap();
 ```
 
 The order is the whole design. `pipeServer` builds the module injector and publishes it on the root

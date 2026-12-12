@@ -90,9 +90,17 @@ resty-ai/
 Three pipes, in an order that matters:
 
 ```ts
-const serverInjector = await pipeServer(http, Application);   // the module injector, the routes
-await pipeAI(http, Application);                              // the @Chat / @Complete routes
-await pipeSwagger(http, Application);                         // the document, last — see the caveat below
+import {createServer} from "http";
+
+async function bootstrap() {
+  const http = createServer();
+  const serverInjector = await pipeServer(http, Application);   // the module injector, the routes
+  await pipeAI(http, Application);                              // the @Chat / @Complete routes
+  await pipeSwagger(http, Application);                         // the document, last — see the caveat below
+  http.listen(8080);
+}
+
+bootstrap();
 ```
 
 !!! warning "`pipeSwagger` does not document the AI routes"

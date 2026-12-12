@@ -159,9 +159,13 @@ import {PgModule} from "./data-store/pg.module";
 @RootModule({shared_providers: [], controllers: [], imports: [PgModule]})
 export class Application {}
 
-const server = createServer();
-await pipeServer(server, Application);
-server.listen(3000);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  server.listen(3000);
+}
+
+bootstrap();
 ```
 
 ```bash

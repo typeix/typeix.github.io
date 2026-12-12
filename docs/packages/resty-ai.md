@@ -69,10 +69,14 @@ class AgentModule {
 class Application {
 }
 
-const server = createServer();
-await pipeServer(server, Application);
-await pipeAI(server, Application);
-server.listen(8080);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  await pipeAI(server, Application);
+  server.listen(8080);
+}
+
+bootstrap();
 ```
 
 `POST /agent/support` with `{"messages": [{"role": "user", "content": "hi"}]}` streams a UI message

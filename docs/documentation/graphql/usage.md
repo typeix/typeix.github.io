@@ -53,10 +53,14 @@ class ArticlesModule {}
 @RootModule({shared_providers: [], controllers: [], imports: [ArticlesModule]})
 class Application {}
 
-const server = createServer();
-await pipeServer(server, Application);
-await pipeGraphQL(server, Application);
-server.listen(8080);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  await pipeGraphQL(server, Application);
+  server.listen(8080);
+}
+
+bootstrap();
 ```
 
 `pipeGraphQL` must run **after** `pipeServer`: it reads the module injector `pipeServer` stored on the

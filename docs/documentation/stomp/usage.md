@@ -24,10 +24,14 @@ import {StompConfiguration, pipeStomp} from "@typeix/resty-stomp";
 @RootModule({shared_providers: [], controllers: [ChatController]})
 class Application {}
 
-const server = createServer();
-await pipeServer(server, Application);
-await pipeStomp(server, Application);
-server.listen(8080);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  await pipeStomp(server, Application);
+  server.listen(8080);
+}
+
+bootstrap();
 ```
 
 `pipeStomp` must run **after** `pipeServer`: it reads the module injector `pipeServer` left on the root

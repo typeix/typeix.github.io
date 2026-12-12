@@ -158,10 +158,14 @@ import {pipeServer} from "@typeix/resty";
 import {pipeAI} from "@typeix/resty-ai";
 import {Application} from "./application";
 
-const server = createServer();
-await pipeServer(server, Application);
-await pipeAI(server, Application);
-server.listen(8080);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  await pipeAI(server, Application);
+  server.listen(8080);
+}
+
+bootstrap();
 ```
 
 `pipeAI` must run **after** `pipeServer`: it reads the module injector `pipeServer` left on the root

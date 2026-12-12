@@ -39,14 +39,18 @@ they must run **after** `pipeServer` and reuse the same server:
 import {createServer} from "http";
 import {pipeServer} from "@typeix/resty";
 
-const server = createServer();
-await pipeServer(server, Application);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
 
-await pipeWebSocket(server, Application);                       // @typeix/resty-ws
-await pipeGraphQL(server, Application, {path: "/graphql"});     // @typeix/resty-graphql
-await pipeSwagger(server, Application, {path: "/docs"});        // @typeix/resty-swagger
+  await pipeWebSocket(server, Application);                       // @typeix/resty-ws
+  await pipeGraphQL(server, Application, {path: "/graphql"});     // @typeix/resty-graphql
+  await pipeSwagger(server, Application, {path: "/docs"});        // @typeix/resty-swagger
 
-server.listen(3000);
+  server.listen(3000);
+}
+
+bootstrap();
 ```
 
 Things worth knowing:

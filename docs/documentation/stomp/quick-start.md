@@ -127,10 +127,14 @@ import {createServer} from "http";
 import {pipeServer} from "@typeix/resty";
 import {pipeStomp} from "@typeix/resty-stomp";
 
-const server = createServer();
-await pipeServer(server, Application);
-await pipeStomp(server, Application);
-server.listen(8080);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  await pipeStomp(server, Application);
+  server.listen(8080);
+}
+
+bootstrap();
 ```
 
 The order is mandatory: `pipeStomp` reads the module injector `pipeServer` stored on the root module.

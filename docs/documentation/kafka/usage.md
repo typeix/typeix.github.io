@@ -392,6 +392,7 @@ export class OrdersController implements IKafkaLifecycle {
 `src/main.ts`
 
 ```ts
+import {createServer} from "http";
 import {RootModule, pipeServer} from "@typeix/resty";
 import {KafkaConfiguration, KafkaHealth, KafkaProducer, pipeKafka} from "@typeix/resty-kafka";
 
@@ -408,22 +409,28 @@ import {KafkaConfiguration, KafkaHealth, KafkaProducer, pipeKafka} from "@typeix
 })
 class Application {}
 
-await pipeServer(http, Application);
-const kafka = await pipeKafka(Application);
+async function bootstrap() {
+  const http = createServer();
+  await pipeServer(http, Application);
+  const kafka = await pipeKafka(Application);
+  http.listen(Number(process.env.PORT ?? 8080));
 
-/** lag is per member, so the readiness answer belongs here, not on one instance's endpoint */
-const health = new KafkaHealth(kafka.groups);
-setInterval(() => {
-  const {ready, snapshot} = health.ready();
-  if (!ready) {
-    console.warn("kafka is not ready", snapshot);
-  }
-}, 5_000).unref();
+  /** lag is per member, so the readiness answer belongs here, not on one instance's endpoint */
+  const health = new KafkaHealth(kafka.groups);
+  setInterval(() => {
+    const {ready, snapshot} = health.ready();
+    if (!ready) {
+      console.warn("kafka is not ready", snapshot);
+    }
+  }, 5_000).unref();
 
-process.on("SIGTERM", async () => {
-  await kafka.stop();
-  process.exit(0);
-});
+  process.on("SIGTERM", async () => {
+    await kafka.stop();
+    process.exit(0);
+  });
+}
+
+bootstrap();
 ```
 
 `KafkaProducer` is published on the root injector by `pipeKafka`, so a handler that publishes only

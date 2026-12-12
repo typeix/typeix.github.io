@@ -31,10 +31,14 @@ import {AIConfiguration, pipeAI} from "@typeix/resty-ai";
 @RootModule({shared_providers: [], controllers: [AgentController]})
 class Application {}
 
-const server = createServer();
-await pipeServer(server, Application);
-await pipeAI(server, Application);
-server.listen(8080);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  await pipeAI(server, Application);
+  server.listen(8080);
+}
+
+bootstrap();
 ```
 
 `pipeAI` needs a server that `pipeServer` already initialised — it reads the live module injector, so

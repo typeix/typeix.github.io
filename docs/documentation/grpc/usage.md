@@ -30,13 +30,17 @@ import {GrpcConfiguration, grpcServer, pipeGrpc, shutdownGrpc} from "@typeix/res
 })
 class Application {}
 
-const http = createServer();
-const grpc = grpcServer();             // transport options belong here, not in the pipe
+async function bootstrap() {
+  const http = createServer();
+  const grpc = grpcServer();             // transport options belong here, not in the pipe
 
-await pipeServer(http, Application);  // builds the module injector
-const {port, health} = await pipeGrpc(grpc, Application);
+  await pipeServer(http, Application);  // builds the module injector
+  const {port, health} = await pipeGrpc(grpc, Application);
 
-http.listen(3000);
+  http.listen(3000);
+}
+
+bootstrap();
 ```
 
 A gRPC-only service skips `pipeServer`; `pipeGrpc` builds the injector itself through

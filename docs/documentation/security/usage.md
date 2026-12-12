@@ -56,9 +56,13 @@ class ArticlesController {
 @RootModule({shared_providers: [UsersStore, DefaultAuthenticator], controllers: [ArticlesController]})
 class Application {}
 
-const server = createServer();
-await pipeServer(server, Application);
-server.listen(3000);
+async function bootstrap() {
+  const server = createServer();
+  await pipeServer(server, Application);
+  server.listen(3000);
+}
+
+bootstrap();
 ```
 
 | `@SecurityConfiguration` does | Why it matters |

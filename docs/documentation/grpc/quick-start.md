@@ -141,13 +141,17 @@ import {GrpcConfiguration, grpcServer, pipeGrpc} from "@typeix/resty-grpc";
 })
 class Application {}
 
-const http = createServer();
-const grpc = grpcServer();
+async function bootstrap() {
+  const http = createServer();
+  const grpc = grpcServer();
 
-await pipeServer(http, Application);        // builds the module injector
-const {port} = await pipeGrpc(grpc, Application);
+  await pipeServer(http, Application);        // builds the module injector
+  const {port} = await pipeGrpc(grpc, Application);
 
-http.listen(3000);
+  http.listen(3000);
+}
+
+bootstrap();
 ```
 
 One module graph, one set of singletons, two transports. `ArticlesController` is an ordinary REST
