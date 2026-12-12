@@ -2,7 +2,7 @@
 template: main.html
 title: Packages
 description: >-
-  @typeix is 19 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, security, gRPC, Kafka, AI, WebSockets, STOMP and Lambda.
+  @typeix is 20 TypeScript packages on one dependency graph: DI, modules, router, logger, resty, GraphQL, OpenAPI, security, gRPC, Kafka, caching, AI, WebSockets, STOMP and Lambda.
 ---
 # Introduction
 Typeix is a fast, unopinionated, minimalist framework for building efficient and scalable applications and libraries.
@@ -32,14 +32,20 @@ below it, so every one can be used on its own.
 | [`@typeix/resty-security`](packages/resty-security.md) | Identity and access rules: one guard chain over every route, login, tokens and JWT. |
 | [`@typeix/resty-grpc`](packages/resty-grpc.md) | gRPC services from a `.proto`, with DI, decorators and per-call injectors. |
 | [`@typeix/resty-kafka`](packages/resty-kafka.md) | Kafka consumers and a producer, with one worker per partition assignment and a dead-letter topic. |
+| [`@typeix/resty-caching`](packages/resty-caching.md) | Declarative caching as method interceptors, keyed for Redis Cluster or held in process. Ships no Redis client. |
 | [`@typeix/resty-ai`](packages/resty-ai.md) | AI endpoints on the Vercel AI SDK: models as providers, tools as request scoped services, streamed routes. |
 | [`@typeix/resty-aws-lambda`](packages/resty/aws-lambda-integration.md) | Runs a resty application as a Lambda handler. |
 | [`@typeix/cli`](packages/cli.md) | Scaffolding and project maintenance. |
 | [`@typeix/schematics`](packages/schematics.md) | Angular-style generators used by the CLI. |
 
-That is nineteen packages: seventeen runtime libraries and two tooling packages. Six of them — `utils`, `metadata`,
+That is twenty packages: eighteen runtime libraries and two tooling packages. Six of them — `utils`, `metadata`,
 `di`, `modules`, `router`, `logger` — have no dependency on the web framework and are useful in any TypeScript
 project; `resty` is the framework, and the remaining ten extend it with another transport or another concern.
+
+`resty-caching` is the one addon that does **not** depend on `resty`. Its decorators are dependency injection
+method interceptors, which see the arguments and the result of a method rather than a request, so it sits beside
+`di` and `modules` in the graph below and works the same on a service, a controller, a gRPC handler or a Kafka
+handler.
 
 ## How the packages fit together
 
@@ -57,12 +63,16 @@ project; `resty` is the framework, and the remaining ten extend it with another 
                     router        modules      logger
                        │             │            │
                        └────────── di┘            │
-                              │                    │
-                          metadata                 │
-                              │                    │
-                            utils ─────────────────┘
+                              │       │           │
+                          metadata  caching       │
+                              │       │           │
+                            utils ────┴───────────┘
 ```
 
 The bottom three layers are independent of HTTP: `utils` has no dependencies at all, `metadata` builds on it, and
 `di` builds on `metadata`. `router` and `modules` each build on `di`, and `logger` is a leaf that every package above
 may use. Everything from `resty` upwards needs the web framework.
+
+`resty-caching` is the exception among the addons: it builds on `di`, `metadata`, `modules` and `utils` but **not** on
+`resty`, which is why it hangs off `di` rather than off the framework row. Its decorators are method interceptors, so
+they never see a request.

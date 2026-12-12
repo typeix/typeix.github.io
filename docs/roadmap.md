@@ -20,9 +20,26 @@ what is not built yet. Everything listed as planned is a real gap, not a teaser;
 
 ## Latest release
 
-**9.6.3** is the current release and a maintenance one — **9.6.2 was skipped**. Nothing was removed
-and an application written against 9.6.0 or 9.6.1 needs no source change; the last functional change
-is **9.6.1**, which moved three internals:
+**9.7.0** is the current release and a functional one. It adds
+[`@typeix/resty-caching`](packages/resty-caching.md): declarative caching as dependency injection
+**method interceptors**, backed by Redis or an in-process store, and shipping no Redis client of its
+own.
+
+```ts
+@Cached("user", {key: ([id]) => id, tags: ([id]) => [`user:${id}`]})
+@GET("/users/<id>")
+async find(@PathParam("id") id: string): Promise<User> {
+  return this.users.find(id);
+}
+```
+
+The decorators are method interceptors rather than request interceptors, so the same three lines cache
+a service, a repository, a controller method, a gRPC handler or a Kafka handler: a method interceptor
+sees the arguments and the result of a method, never a request.
+
+**9.6.3** was the previous release and a maintenance one — **9.6.2 was skipped**. Nothing was removed
+and an application written against 9.6.0 or 9.6.1 needs no source change. The last functional change
+before 9.7.0 is **9.6.1**, which moved three internals:
 
 - `@typeix/resty-security` installs its guard chain through `@typeix/modules` **bootstrap contributors**
   rather than an `APPLICATION_INTERCEPTOR_FACTORIES` metadata key. `createModuleInjector` folds those
@@ -31,7 +48,7 @@ is **9.6.1**, which moved three internals:
   **shared** injector while the graph is built, so a controller in any module — not only the root — can
   inject them. `pipeAI` reads what was published and rebuilds only when the explicit argument makes the
   published registry wrong.
-- `shared_providers` is declared by `@typeix/modules` since 9.7.0, so **any** module in the import graph
+- `shared_providers` is declared by `@typeix/modules` since 9.6.1, so **any** module in the import graph
   may declare them, not only the root. The `@RootModule` declaration is kept so existing code
   type-checks unchanged.
 

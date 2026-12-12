@@ -108,7 +108,7 @@ extra:
   # `config.extra.version`; never write the number in theme/ or docs/ again.
   # Anything data-driven below uses the "@version" token, substituted by the
   # template that renders it.
-  version: "9.6.3"
+  version: "9.7.0"
   engines:
     node: "26"
     typescript: "6"
@@ -135,7 +135,7 @@ extra:
         - cd project-name
         - typeix start --watch
     stats:
-      - value: "19"
+      - value: "20"
         label: "packages, one dependency graph"
       - value: "3"
         label: "protocols: http, https, http2"
@@ -226,6 +226,9 @@ extra:
       - name: "@typeix/resty-kafka"
         description: "Kafka consumers and a producer, one worker per partition."
         link: packages/resty-kafka/
+      - name: "@typeix/resty-caching"
+        description: "Declarative caching as method interceptors, Redis or in-process."
+        link: packages/resty-caching/
       - name: "@typeix/resty-ai"
         description: "AI endpoints on the Vercel AI SDK: models, tools and streamed routes."
         link: packages/resty-ai/
@@ -380,6 +383,14 @@ nav:
           - Operations: documentation/kafka/operations.md
           - Security: documentation/kafka/security.md
 
+      - Caching:
+          - Usage: documentation/caching/usage.md
+          - Quick Start: documentation/caching/quick-start.md
+          - Keys and Tags: documentation/caching/keys-and-tags.md
+          - Invalidation: documentation/caching/invalidation.md
+          - Configuration: documentation/caching/configuration.md
+          - Redis: documentation/caching/redis.md
+
       - AI:
           - Usage: documentation/ai/usage.md
           - Quick Start: documentation/ai/quick-start.md
@@ -405,6 +416,7 @@ nav:
           - "@typeix/resty-security": packages/resty-security.md
           - "@typeix/resty-grpc": packages/resty-grpc.md
           - "@typeix/resty-kafka": packages/resty-kafka.md
+          - "@typeix/resty-caching": packages/resty-caching.md
           - "@typeix/resty-ai": packages/resty-ai.md
           - "@typeix/resty-aws-lambda": packages/resty/aws-lambda-integration.md
           - "@typeix/metadata": packages/metadata.md
