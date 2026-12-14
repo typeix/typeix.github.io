@@ -2,10 +2,11 @@
 template: main.html
 title: Tutorials
 description: >-
-  Deep dives into thirteen complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
+  Deep dives into fourteen complete Typeix applications: REST with TypeORM and Postgres or MongoDB,
   code-first GraphQL, OpenAPI documentation, server-side rendering with file uploads, WebSocket,
   Socket.IO, STOMP or gRPC controllers, a Kafka consumer, a security chain, a full chat application,
-  and a secured AI agent whose tools carry their own authorization.
+  a secured AI agent whose tools carry their own authorization, and OpenTelemetry tracing over every
+  route with the recorded spans readable over HTTP.
 ---
 
 # Tutorials
@@ -19,7 +20,7 @@ through the stack, and why the code is written the way it is.
 Every starter is deliberately small. There is no generated CRUD layer and no hidden abstraction:
 you can read the whole application in a few minutes, then extend it.
 
-## The thirteen starters
+## The fourteen starters
 
 | Starter | Surface | Concepts covered |
 |---|---|---|
@@ -36,10 +37,11 @@ you can read the whole application in a few minutes, then extend it.
 | [REST and Kafka](kafka-resty.md) | REST + Kafka | A producer and a consumer in one process, one worker per partition assignment, at-least-once delivery and the dead-letter topic |
 | [A secured AI agent](resty-ai.md) | REST + AI + OpenAPI | Streaming and buffered model calls, tools with a zod schema, authorization **inside** a tool, a grant plus an argument check, human approval, a middleware ceiling |
 | [A cached catalogue](api-caching.md) | REST + OpenAPI | `@Cached` / `@CacheWrite` / `@CacheDrop` as method interceptors, three policies over two stores, negative caching, a conditional key, tag and generation invalidation |
+| [Traced orders](api-observe.md) | REST + OpenAPI + OTel | `@ObserveConfiguration` as the whole wire-up, `@TracedRequest` and `@TracedMethod` nesting into one trace, attributes before versus after the body, and the recorded spans readable over HTTP |
 
 ## Common anatomy
 
-All thirteen share one bootstrapping shape, which is the single most important pattern to internalise:
+All fourteen share one bootstrapping shape, which is the single most important pattern to internalise:
 
 ```ts
 import {pipeServer} from "@typeix/resty";

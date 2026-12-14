@@ -12,7 +12,7 @@ Five steps from an empty project to a client that connects and receives.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.7.0`
+- `@typeix/resty` `^9.8.0`
 - `socket.io` as a peer
 
 ## 1. Install

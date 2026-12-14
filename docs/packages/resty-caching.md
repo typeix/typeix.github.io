@@ -19,13 +19,13 @@ never decides when your process connects.
 
 !!! info "Release"
 
-    `@typeix/resty-caching` arrived in **Typeix 9.7.0** and is current at **9.7.0**. It is the 20th
-    package and the only addon that does not depend on `@typeix/resty`.
+    `@typeix/resty-caching` arrived in **Typeix 9.7.0** and is current at **9.8.0**. It was the 20th
+    package and remains the only addon that does not depend on `@typeix/resty`.
 
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.7.0`
+- `@typeix/resty` `^9.8.0`
 - a Redis client, only if you use a Redis store
 
 ## Install
@@ -168,6 +168,22 @@ and its tags. Keeping the two apart is the design.
 The three interceptors are exported so a transport can register them itself, but the decorators do this
 for you.
 
+## Telemetry
+
+When a telemetry provider is published under the `TELEMETRY` token, each caching interceptor runs inside
+a child span of the active request, message, job or RPC span:
+
+| Span | Attributes |
+|---|---|
+| `cache.read <policy>` | `cache.policy`, `cache.operation: "read"`, `cache.operation.method`, `cache.hit`, and `cache.negative: true` for a remembered `null` |
+| `cache.write <policy>` | `cache.policy`, `cache.operation: "write"`, `cache.operation.method`, `cache.written: true` when a value was stored |
+| `cache.drop <policy>` | `cache.policy`, `cache.operation: "drop"`, `cache.operation.method`, `cache.before` |
+
+Telemetry is optional: without a provider no span is created, a throwing span setter never changes the
+cached value or masks an error, and the span always ends. The parent span comes from
+`@typeix/router`'s `runInTelemetrySpan`, so a cached call inside an HTTP route, a gRPC call, a Kafka
+record or a BullMQ job nests in that operation's trace. See [Observe](../documentation/observe/usage.md).
+
 ## Relation to other packages
 
 | Package | Relation |
@@ -177,6 +193,8 @@ for you.
 | [`@typeix/modules`](modules.md) | bootstrap contributions, which is how the hub is published |
 | [`@typeix/resty`](resty.md) | **not** a dependency; a controller method is cached because the interceptor is a method interceptor |
 | [`@typeix/resty-security`](resty-security.md) | the two compose: a guard runs before the handler, so a cached value is always an authorised one |
+| [`@typeix/resty-observe`](resty-observe.md) | turns on the `cache.read` / `cache.write` / `cache.drop` spans through the `TELEMETRY` provider |
+| [`@typeix/router`](router.md) | the `TELEMETRY` contract and `runInTelemetrySpan` the cache spans use |
 
 ## Not in v1
 

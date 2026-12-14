@@ -285,6 +285,25 @@ action(body: Buffer) {
 `createMethodInterceptor` / `createInterceptors` for programmatic use). See [Interceptors](../documentation/rest/interceptors.md)
 for both patterns.
 
+## Telemetry
+
+resty carries a dependency-free telemetry contract: publish a provider under the `TELEMETRY` token on
+the shared injector and every instrumented package starts spans through `runInTelemetrySpan`. The HTTP
+server span (`HTTP <METHOD> <path>`) is opened before routing by a typeix-internal global middleware,
+so unmatched routes and `OPTIONS` preflights are covered too; application code cannot register global
+middleware of its own.
+
+```ts
+export const TELEMETRY = "@typeix:telemetry";
+export const ROUTE_INFO = "@typeix:routeInfo";
+export const runInTelemetrySpan = ...;
+```
+
+`getTelemetry(injector)`, `getRouteInfo(injector)`, `currentTelemetry()` and
+`currentTelemetryContext()` read the contract, and `@typeix/resty-observe` supplies the OpenTelemetry
+adapter plus `@TracedRequest` and `@TracedMethod`. See [Observe](../documentation/observe/usage.md) and
+[Spans](../documentation/observe/spans.md).
+
 ## Ecosystem
 
 | Package | Adds |
@@ -295,4 +314,10 @@ for both patterns.
 | [`@typeix/resty-swagger`](resty-swagger.md) | OpenAPI document and docs UI |
 | [`@typeix/resty-graphql`](resty-graphql.md) | GraphQL endpoint |
 | [`@typeix/resty-security`](resty-security.md) | identity and access rules as one guard chain |
+| [`@typeix/resty-grpc`](resty-grpc.md) | gRPC services from a `.proto` |
+| [`@typeix/resty-kafka`](resty-kafka.md) | Kafka consumers and a producer |
+| [`@typeix/resty-bullmq`](resty-bullmq.md) | BullMQ queue controllers and a producer |
+| [`@typeix/resty-caching`](resty-caching.md) | declarative caching as method interceptors |
+| [`@typeix/resty-ai`](resty-ai.md) | AI endpoints on the Vercel AI SDK |
+| [`@typeix/resty-observe`](resty-observe.md) | OpenTelemetry adapter and span decorators |
 | [`@typeix/resty-aws-lambda`](resty/aws-lambda-integration.md) | Lambda handler |

@@ -108,7 +108,7 @@ extra:
   # `config.extra.version`; never write the number in theme/ or docs/ again.
   # Anything data-driven below uses the "@version" token, substituted by the
   # template that renders it.
-  version: "9.7.0"
+  version: "9.8.0"
   engines:
     node: "26"
     typescript: "6"
@@ -135,7 +135,7 @@ extra:
         - cd project-name
         - typeix start --watch
     stats:
-      - value: "20"
+      - value: "22"
         label: "packages, one dependency graph"
       - value: "3"
         label: "protocols: http, https, http2"
@@ -174,7 +174,7 @@ extra:
         link: packages/resty-ws/
       - code: "Q"
         title: "Message queues and gRPC"
-        description: "Kafka consumers with one worker per partition, and gRPC services from a .proto with one injector per call."
+        description: "Kafka consumers with one worker per partition, BullMQ workers per job, and gRPC services from a .proto with one injector per call."
         link: packages/resty-kafka/
     lifecycle:
       - title: "Declare the graph"
@@ -226,12 +226,18 @@ extra:
       - name: "@typeix/resty-kafka"
         description: "Kafka consumers and a producer, one worker per partition."
         link: packages/resty-kafka/
+      - name: "@typeix/resty-bullmq"
+        description: "BullMQ queue controllers, a producer and a per-job injector scope."
+        link: packages/resty-bullmq/
       - name: "@typeix/resty-caching"
         description: "Declarative caching as method interceptors, Redis or in-process."
         link: packages/resty-caching/
       - name: "@typeix/resty-ai"
         description: "AI endpoints on the Vercel AI SDK: models, tools and streamed routes."
         link: packages/resty-ai/
+      - name: "@typeix/resty-observe"
+        description: "OpenTelemetry adapter and @TracedRequest / @TracedMethod spans."
+        link: packages/resty-observe/
       - name: "@typeix/resty-security"
         description: "Identity and access rules: one guard chain over every route, login, tokens and JWT."
         link: packages/resty-security/
@@ -315,42 +321,6 @@ nav:
               - Integration: documentation/rest/testing/integration.md
               - Unit: documentation/rest/testing/unit.md
 
-      - TypeORM:
-          - Usage: documentation/typeorm/usage.md
-          - Quick Start: documentation/typeorm/quick-start.md
-          - Relational Database: documentation/typeorm/rdbms.md
-          - Mongodb: documentation/typeorm/mongodb.md
-
-      - GraphQL:
-          - Usage: documentation/graphql/usage.md
-          - Quick Start: documentation/graphql/quick-start.md
-          - Types and Fields: documentation/graphql/types-and-fields.md
-          - Resolvers: documentation/graphql/resolvers.md
-          - Mutations: documentation/graphql/mutations.md
-          - Scalars: documentation/graphql/scalars.md
-          - Unions and Enums: documentation/graphql/unions-and-enums.md
-          - Directives: documentation/graphql/directives.md
-          - Subscriptions: documentation/graphql/subscriptions.md
-          - Configuration: documentation/graphql/configuration.md
-
-      - WebSocket:
-          - Usage: documentation/websocket/usage.md
-          - Quick Start: documentation/websocket/quick-start.md
-          - Socket Events: documentation/websocket/events.md
-          - Testing: documentation/websocket/testing.md
-          - Configuration: documentation/websocket/configuration.md
-      - Socket.IO:
-          - Usage: documentation/socketio/usage.md
-          - Quick Start: documentation/socketio/quick-start.md
-          - Namespaces and Middleware: documentation/socketio/namespaces.md
-          - Configuration: documentation/socketio/configuration.md
-      - STOMP:
-          - Usage: documentation/stomp/usage.md
-          - Quick Start: documentation/stomp/quick-start.md
-          - Controllers and Handlers: documentation/stomp/controllers.md
-          - Parameters: documentation/stomp/parameters.md
-          - Configuration: documentation/stomp/configuration.md
-
       - Security:
           - Usage: documentation/security/usage.md
           - Quick Start: documentation/security/quick-start.md
@@ -362,34 +332,6 @@ nav:
           - CORS and CSRF: documentation/security/cors-and-csrf.md
           - Protecting Endpoints: documentation/security/protecting-endpoints.md
           - Testing: documentation/security/testing.md
-
-      - gRPC:
-          - Usage: documentation/grpc/usage.md
-          - Quick Start: documentation/grpc/quick-start.md
-          - RPC Shapes: documentation/grpc/rpc-shapes.md
-          - Dependency Injection: documentation/grpc/dependency-injection.md
-          - Errors: documentation/grpc/errors.md
-          - Interceptors: documentation/grpc/interceptors.md
-          - Configuration: documentation/grpc/configuration.md
-          - Operations: documentation/grpc/operations.md
-          - Security: documentation/grpc/security.md
-          - Testing: documentation/grpc/testing.md
-
-      - Kafka:
-          - Usage: documentation/kafka/usage.md
-          - Quick Start: documentation/kafka/quick-start.md
-          - Delivery: documentation/kafka/delivery.md
-          - Configuration: documentation/kafka/configuration.md
-          - Operations: documentation/kafka/operations.md
-          - Security: documentation/kafka/security.md
-
-      - Caching:
-          - Usage: documentation/caching/usage.md
-          - Quick Start: documentation/caching/quick-start.md
-          - Keys and Tags: documentation/caching/keys-and-tags.md
-          - Invalidation: documentation/caching/invalidation.md
-          - Configuration: documentation/caching/configuration.md
-          - Redis: documentation/caching/redis.md
 
       - AI:
           - Usage: documentation/ai/usage.md
@@ -405,6 +347,87 @@ nav:
           - Testing: documentation/ai/testing.md
           - Configuration: documentation/ai/configuration.md
 
+      - GraphQL:
+          - Usage: documentation/graphql/usage.md
+          - Quick Start: documentation/graphql/quick-start.md
+          - Types and Fields: documentation/graphql/types-and-fields.md
+          - Resolvers: documentation/graphql/resolvers.md
+          - Mutations: documentation/graphql/mutations.md
+          - Scalars: documentation/graphql/scalars.md
+          - Unions and Enums: documentation/graphql/unions-and-enums.md
+          - Directives: documentation/graphql/directives.md
+          - Subscriptions: documentation/graphql/subscriptions.md
+          - Configuration: documentation/graphql/configuration.md
+
+      - gRPC:
+          - Usage: documentation/grpc/usage.md
+          - Quick Start: documentation/grpc/quick-start.md
+          - RPC Shapes: documentation/grpc/rpc-shapes.md
+          - Dependency Injection: documentation/grpc/dependency-injection.md
+          - Errors: documentation/grpc/errors.md
+          - Interceptors: documentation/grpc/interceptors.md
+          - Configuration: documentation/grpc/configuration.md
+          - Operations: documentation/grpc/operations.md
+          - Security: documentation/grpc/security.md
+          - Testing: documentation/grpc/testing.md
+
+      - WebSocket:
+          - Usage: documentation/websocket/usage.md
+          - Quick Start: documentation/websocket/quick-start.md
+          - Socket Events: documentation/websocket/events.md
+          - Testing: documentation/websocket/testing.md
+          - Configuration: documentation/websocket/configuration.md
+
+      - Socket.IO:
+          - Usage: documentation/socketio/usage.md
+          - Quick Start: documentation/socketio/quick-start.md
+          - Namespaces and Middleware: documentation/socketio/namespaces.md
+          - Configuration: documentation/socketio/configuration.md
+
+      - STOMP:
+          - Usage: documentation/stomp/usage.md
+          - Quick Start: documentation/stomp/quick-start.md
+          - Controllers and Handlers: documentation/stomp/controllers.md
+          - Parameters: documentation/stomp/parameters.md
+          - Configuration: documentation/stomp/configuration.md
+
+      - TypeORM:
+          - Usage: documentation/typeorm/usage.md
+          - Quick Start: documentation/typeorm/quick-start.md
+          - Relational Database: documentation/typeorm/rdbms.md
+          - Mongodb: documentation/typeorm/mongodb.md
+
+      - Kafka:
+          - Usage: documentation/kafka/usage.md
+          - Quick Start: documentation/kafka/quick-start.md
+          - Delivery: documentation/kafka/delivery.md
+          - Configuration: documentation/kafka/configuration.md
+          - Operations: documentation/kafka/operations.md
+          - Security: documentation/kafka/security.md
+
+      - BullMQ:
+          - Usage: documentation/bullmq/usage.md
+          - Quick Start: documentation/bullmq/quick-start.md
+          - Controllers: documentation/bullmq/controllers.md
+          - Configuration: documentation/bullmq/configuration.md
+          - Operations: documentation/bullmq/operations.md
+
+      - Caching:
+          - Usage: documentation/caching/usage.md
+          - Quick Start: documentation/caching/quick-start.md
+          - Keys and Tags: documentation/caching/keys-and-tags.md
+          - Invalidation: documentation/caching/invalidation.md
+          - Configuration: documentation/caching/configuration.md
+          - Redis: documentation/caching/redis.md
+
+      - Observe:
+          - Usage: documentation/observe/usage.md
+          - Quick Start: documentation/observe/quick-start.md
+          - Decorators: documentation/observe/decorators.md
+          - Configuration: documentation/observe/configuration.md
+          - Spans: documentation/observe/spans.md
+          - Testing: documentation/observe/testing.md
+
       - Packages:
           - Overview: packages.md
           - "@typeix/resty": packages/resty.md
@@ -416,8 +439,10 @@ nav:
           - "@typeix/resty-security": packages/resty-security.md
           - "@typeix/resty-grpc": packages/resty-grpc.md
           - "@typeix/resty-kafka": packages/resty-kafka.md
+          - "@typeix/resty-bullmq": packages/resty-bullmq.md
           - "@typeix/resty-caching": packages/resty-caching.md
           - "@typeix/resty-ai": packages/resty-ai.md
+          - "@typeix/resty-observe": packages/resty-observe.md
           - "@typeix/resty-aws-lambda": packages/resty/aws-lambda-integration.md
           - "@typeix/metadata": packages/metadata.md
           - "@typeix/di": packages/di.md
@@ -443,6 +468,7 @@ nav:
       - REST and Kafka: tutorials/kafka-resty.md
       - A secured AI agent: tutorials/resty-ai.md
       - A cached catalogue: tutorials/api-caching.md
+      - Traced orders: tutorials/api-observe.md
 
   - Benchmarks: benchmarks.md
   - Roadmap: roadmap.md

@@ -20,10 +20,30 @@ what is not built yet. Everything listed as planned is a real gap, not a teaser;
 
 ## Latest release
 
-**9.7.0** is the current release and a functional one. It adds
-[`@typeix/resty-caching`](packages/resty-caching.md): declarative caching as dependency injection
-**method interceptors**, backed by Redis or an in-process store, and shipping no Redis client of its
-own.
+**9.8.0** is the current release and adds two packages, a telemetry system and several framework
+additions.
+
+[`@typeix/resty-bullmq`](packages/resty-bullmq.md) brings BullMQ to resty: `@BullMQController` and
+`@Job` declare queue workers from module metadata, a child injector is created **per job** by default,
+`QueueProducer` is published on the shared injector, and a transport seam keeps the in-memory test
+double separate from `bullmq` itself.
+
+[`@typeix/resty-observe`](packages/resty-observe.md) adds OpenTelemetry and two span decorators:
+`@TracedRequest` for a route handler and `@TracedMethod` for any injector-built method. A
+dependency-free `TELEMETRY` contract in `@typeix/resty` carries the spans, and every transport —
+HTTP, AI, GraphQL, gRPC, Kafka, BullMQ, STOMP, Socket.IO, WebSocket and caching — wraps its own
+dispatch in `runInTelemetrySpan`, so spans nest under one trace without requiring
+`NodeTracerProvider.register()`.
+
+The release also adds Standard Schema validation (`@BodySchema`, `@Query`, `@QuerySchema`,
+`@ResponseSchema`), native web `Response` and `ReadableStream` returns on resty routes, a protocol
+route registry so `resty-ai` and `resty-graphql` routes can appear in `resty-swagger`, a reusable
+`runInScope` runner for background work in `@typeix/modules`, and an internal global telemetry
+middleware that covers unmatched routes and preflights.
+
+**9.7.0** added [`@typeix/resty-caching`](packages/resty-caching.md): declarative caching as
+dependency injection **method interceptors**, backed by Redis or an in-process store, and shipping no
+Redis client of its own.
 
 ```ts
 @Cached("user", {key: ([id]) => id, tags: ([id]) => [`user:${id}`]})
@@ -37,7 +57,7 @@ The decorators are method interceptors rather than request interceptors, so the 
 a service, a repository, a controller method, a gRPC handler or a Kafka handler: a method interceptor
 sees the arguments and the result of a method, never a request.
 
-**9.6.3** was the previous release and a maintenance one — **9.6.2 was skipped**. Nothing was removed
+**9.6.3** was a maintenance release — **9.6.2 was skipped**. Nothing was removed
 and an application written against 9.6.0 or 9.6.1 needs no source change. The last functional change
 before 9.7.0 is **9.6.1**, which moved three internals:
 
@@ -90,7 +110,10 @@ diagnostics that turn an unknown model into an error. [AI usage](documentation/a
   dependency-free JWT verifier, plus CORS, CSRF, cookies and security headers
 * [`@typeix/resty-grpc`](packages/resty-grpc.md) — gRPC services from a `.proto`, one injector per call
 * [`@typeix/resty-kafka`](packages/resty-kafka.md) — Kafka consumers and a producer, one worker per partition
+* [`@typeix/resty-bullmq`](packages/resty-bullmq.md) — BullMQ queue workers, a producer and a per-job injector scope
+* [`@typeix/resty-caching`](packages/resty-caching.md) — declarative caching as method interceptors, Redis or in-process
 * [`@typeix/resty-ai`](packages/resty-ai.md) — AI endpoints on the Vercel AI SDK, models as providers and tools as services
+* [`@typeix/resty-observe`](packages/resty-observe.md) — OpenTelemetry adapter and `@TracedRequest` / `@TracedMethod` spans
 * [`@typeix/resty-ws`](packages/resty-ws.md) — websocket controllers
 * [`@typeix/resty-stomp`](documentation/stomp/usage.md) — STOMP 1.2 transport, in process or relayed to a broker
 * [`@typeix/resty-socket-io`](packages/resty-socket-io.md) — Socket.IO controllers and middleware
