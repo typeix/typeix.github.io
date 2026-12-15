@@ -162,7 +162,9 @@ export class CustomerController {
 ```
 
 An error handler on a more specific path wins over `"*"`. Without a controller level handler, the router's global
-`onError("(.*)")` handler answers.
+`onError("(.*)")` handler answers. When no error handler matches at all, the response keeps the original error
+status: a `RouterError` answers with its own code and any other thrown error answers **500** — a failed error-route
+lookup does not overwrite it with a `404`.
 
 ## Path Params
 Resty supports any regex patterns in defining routes including name capturing regexes as path params which are unsupported in javascript.

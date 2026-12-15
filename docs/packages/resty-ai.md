@@ -17,14 +17,14 @@ interceptors cover them like any other endpoint.
 
 !!! info "Release"
 
-    `@typeix/resty-ai` arrived in **Typeix 9.6.0** and is current at **9.8.0**. Since **9.6.1** it
+    `@typeix/resty-ai` arrived in **Typeix 9.6.0** and is current at **10.0.0**. Since **9.6.1** it
     publishes its services on the shared injector during boot, so a controller in any module can inject
     them.
 
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.8.0`
+- `@typeix/resty` `^10.0.0`
 - `ai` `^7.0.0`
 
 ## Install

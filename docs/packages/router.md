@@ -83,6 +83,9 @@ router.get("/favicon.ico", (injector: Injector, route: IResolvedRoute) => {
 
 ## Error Handling
 If any errors is thrown in route handler, router will forward exception to internal route handler.
+When no matching `onError` route is found, the response keeps the original error status: a `RouterError` answers
+with its own code and any other thrown error answers **500**. A failed error-route lookup no longer overwrites that
+status with a 404.
 ```ts
 import {Router, Injector} from "@typeix/router";
 import {createServer, IncomingMessage, ServerResponse} from "http";

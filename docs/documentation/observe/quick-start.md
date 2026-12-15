@@ -14,7 +14,7 @@ caching — starts spans with no further wiring.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.8.0`
+- `@typeix/resty` `^10.0.0`
 - an OpenTelemetry tracer, or `@opentelemetry/api` for the lazy lookup
 
 ## Install

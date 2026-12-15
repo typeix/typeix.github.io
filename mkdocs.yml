@@ -68,7 +68,6 @@ plugins:
   - redirects:
       redirect_maps:
         "getting-started.md": "documentation/getting-started.md"
-        "documentation/testing.md": "documentation/rest/testing/index.md"
         "documentation/controllers.md": "documentation/rest/controllers.md"
         "documentation/modules.md": "documentation/rest/modules.md"
         "documentation/providers.md": "documentation/rest/providers.md"
@@ -108,7 +107,7 @@ extra:
   # `config.extra.version`; never write the number in theme/ or docs/ again.
   # Anything data-driven below uses the "@version" token, substituted by the
   # template that renders it.
-  version: "9.8.0"
+  version: "10.0.0"
   engines:
     node: "26"
     typescript: "6"
@@ -176,6 +175,56 @@ extra:
         title: "Message queues and gRPC"
         description: "Kafka consumers with one worker per partition, BullMQ workers per job, and gRPC services from a .proto with one injector per call."
         link: packages/resty-kafka/
+      - code: "TEST"
+        title: "Verified by construction"
+        description: "23 suites and 134 specs against real servers, 20+ concurrent users, separate memory checks and reproducible benchmarks."
+        link: documentation/testing/
+    isolation:
+      kicker: "Architecture advantage"
+      title: "Every request invocation is its own scope."
+      description: "Typeix builds the module graph once, then isolates each invocation in a child injector. That is what makes controllers safe to hold request state, interceptors share that state, and concurrent requests unable to see each other."
+      cards:
+        - code: "SCOPE"
+          title: "Fresh child injector per request"
+          description: "The router creates a new child injector for every HTTP request, binds the request and response to it, and destroys it on response.finish. Controller instances and @Controller({providers}) entries are per request."
+        - code: "BOOT"
+          title: "One module graph at boot"
+          description: "Shared and module providers are built once at startup. Request-scoped state lives only in the request injector and is shared only with that request's controller and interceptors."
+        - code: "EXPLICIT"
+          title: "No ambient lookup"
+          description: "The injector is propagated explicitly through handlers, interceptors and async continuations - no AsyncLocalStorage context can resolve another request's providers."
+        - code: "TEARDOWN"
+          title: "Recursive scope cleanup"
+          description: "destroy() recursively destroys child injectors and clears provider maps. Lifecycle tests verify cleanup on success, errors, disconnects, job failures and shutdown."
+        - code: "TRACE"
+          title: "Isolation across transports"
+          description: "GraphQL gets a per-operation resolver scope, WebSocket/Socket.IO/STOMP per connection, Kafka per message or partition, BullMQ per job, gRPC per call, Lambda per invocation."
+        - code: "CONCURRENT"
+          title: "Verified under real concurrency"
+          description: "Barrier-synchronized scenarios with 20 to 50 concurrent requests, GraphQL operations, identities, connections and calls prove no state crosses invocation boundaries."
+    security:
+      kicker: "Security implementation"
+      title: "One guard chain before any handler runs."
+      description: "@SecurityConfiguration installs a guard chain through the resty request pipeline. It authenticates the caller, stores the identity on the request injector, evaluates declarative rules and denies before body parsing or handler execution."
+      cards:
+        - code: "CHAIN"
+          title: "Application-wide interception"
+          description: "The chain runs before controller and method interceptors and before @Body() decoding. Routes registered by pipeGraphQL, pipeSwagger and pipeAI share the same protection."
+        - code: "IDENTITY"
+          title: "Per-request identity"
+          description: "The authenticator resolves credentials with the first supporting checker (password login, bearer token, JWT or custom). The identity is held on the request injector, never in process-wide state."
+        - code: "RULES"
+          title: "First match wins, deny by default"
+          description: "Rules compile at boot and evaluate per request against headers, query, path, method, route params and identity. Anonymous callers get 401; identified callers without the grant get 403."
+        - code: "GUARD"
+          title: "@Guard and @CurrentIdentity()"
+          description: "Method rules use @Guard / @GuardResult; @CurrentIdentity() injects the caller into REST handlers and GraphQL resolver parameters. Resolver injectors inherit the request bindings."
+        - code: "SAFETY"
+          title: "Expiry and failure handling"
+          description: "Expired identities are rejected via isIdentityValid. A throwing credential checker is treated as a failed authentication (401), never a 500 or 404."
+        - code: "CORS"
+          title: "CORS, CSRF and preflight"
+          description: "CORS preflight rules are registered on the router so OPTIONS is answered before strict method matching. CSRF tokens are validated for state-changing requests."
     lifecycle:
       - title: "Declare the graph"
         description: "Root and feature module decorators describe which controllers and providers belong together."
@@ -299,6 +348,7 @@ nav:
   - Home: index.md
   - Documentation:
       - Getting Started: documentation/getting-started.md
+      - Upgrade Guide: documentation/upgrading-to-10.md
       - Fundamentals:
           - Decorators and Metadata: documentation/fundamentals/decorators-and-metadata.md
           - Dependency Injection: documentation/fundamentals/di.md
@@ -427,6 +477,15 @@ nav:
           - Configuration: documentation/observe/configuration.md
           - Spans: documentation/observe/spans.md
           - Testing: documentation/observe/testing.md
+
+      - Testing:
+          - Overview: documentation/testing/index.md
+          - Writing Tests: documentation/testing/writing-tests.md
+          - Framework Verification Suite: documentation/testing/verification.md
+          - Isolation and Lifecycle: documentation/testing/isolation-and-lifecycle.md
+          - Security Verification: documentation/testing/security-testing.md
+          - Stress, Memory and Benchmarks: documentation/testing/stress-memory-benchmarks.md
+          - Verification Findings: documentation/testing/findings.md
 
       - Packages:
           - Overview: packages.md

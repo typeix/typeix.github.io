@@ -18,12 +18,12 @@ no-op. This package turns an OpenTelemetry tracer into that provider and ships t
 
 !!! info "Release"
 
-    `@typeix/resty-observe` arrived in **Typeix 9.8.0** and is current at **9.8.0**.
+    `@typeix/resty-observe` arrived in **Typeix 9.8.0** and is current at **10.0.0**.
 
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.8.0`
+- `@typeix/resty` `^10.0.0`
 - `@opentelemetry/api` `^1.9.0` — optional, loaded lazily when no tracer or API is passed
 
 ## Install

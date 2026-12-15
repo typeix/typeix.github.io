@@ -136,7 +136,7 @@ router rather than beside it.
 |---|---|---|
 | a controller's lifetime | per request | a provider's scope, see [Providers](providers.md) |
 | a returned value | serialised as JSON | write `response` yourself and return `undefined` |
-| a thrown error | the error route, then a 500 | `@OnError()`, or an interceptor |
+| a thrown error | the error route; without one the original error status (`RouterError` code or 500) | `@OnError()`, or an interceptor |
 | an unmatched route | 404 | `@RootModule({path})` for a prefix, or an `@OPTIONS` catch-all |
 | the interceptor chain | empty | `ServerConfig.interceptors` |
 

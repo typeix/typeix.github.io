@@ -148,7 +148,7 @@ class Injector {
   static createAndResolve(Class: Function | IProvider, providers: Array<MixedProvider>): Promise<Injector>;
   // creates new provider and providers
   createAndResolve(provider: IProvider, providers: Array<IProvider>): Promise<any>;
-  // cleans current injectables and all child injectors & providers
+  // recursively destroys child injectors, detaches, and clears current injectables and providers
   destroy(): void;
   // check if provider exists on current SyncInjector instance
   has(key: any): boolean;
@@ -158,6 +158,12 @@ class Injector {
   get<T>(provider: Type<T>, Class?: IProvider): T;
   // set provider and value
   set(key: any, value: Object): void;
+  // replace a provider that is already bound, for boot code that republishes a value
+  override(key: any, value: Object): void;
+  // remove a provider binding from this injector
+  delete(key: any): boolean;
+  // local key/value bindings owned by this injector (parent bindings excluded)
+  getLocalProviders(): Array<[any, any]>;
   getParent(): Injector;
   setParent(injector: Injector): void;
   setName(provider: IProvider): void;
@@ -183,7 +189,7 @@ class SyncInjector {
   static createAndResolve(Class: Function | IProvider, providers: Array<MixedProvider>): Injector;
   // creates new provider and providers
   createAndResolve(provider: IProvider, providers: Array<IProvider>): any;
-  // cleans current injectables and all child injectors & providers
+  // recursively destroys child injectors, detaches, and clears current injectables and providers
   destroy(): void;
   // check if provider exists on current SyncInjector instance
   has(key: any): boolean;
@@ -193,6 +199,12 @@ class SyncInjector {
   get<T>(provider: Type<T>, Class?: IProvider): T;
   // set provider and value
   set(key: any, value: Object): void;
+  // replace a provider that is already bound, for boot code that republishes a value
+  override(key: any, value: Object): void;
+  // remove a provider binding from this injector
+  delete(key: any): boolean;
+  // local key/value bindings owned by this injector (parent bindings excluded)
+  getLocalProviders(): Array<[any, any]>;
   getParent(): Injector;
   setParent(injector: Injector): void;
   setName(provider: IProvider): void;
@@ -225,7 +237,13 @@ Rules worth knowing:
 - **`removeChild(child)`** detaches a registered child, preserving the order of the remaining children, and returns
   `false` when the child was never registered. `detach()` delegates to it, so detaching an unregistered child no
   longer removes an unrelated sibling.
-- **`destroy()`** detaches, clears providers and clears children. Anything still resolving after that throws.
+- **`destroy()` cascades.** It destroys every tracked child injector recursively before detaching itself and clearing
+  its providers and children. Anything still resolving after that throws.
+- **A failed `@AfterConstruct()` or interceptor setup unbinds the provider.** `createAndResolve` rejects and the
+  provider token is removed from the injector, so a later resolve does not return a half-initialised instance.
+- **`delete(key)`** removes a single binding and returns whether one existed; **`getLocalProviders()`** lists the
+  bindings owned by this injector (parent bindings excluded), which is how request bindings are copied into a
+  child scope in GraphQL resolvers.
 
 ## Metadata caching
 

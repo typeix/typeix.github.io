@@ -72,7 +72,7 @@ providers.
 | walks the module graph for `@ObjectType` and resolvers | the schema is discovered, not declared twice |
 | builds the schema **once**, at boot | a request executes; it does not build types |
 | registers `POST`/`GET` on the resty router | the guard chain and the interceptors cover it |
-| resolves every resolver from the module injector | `@Inject()`, scopes and `IAfterConstruct` behave as everywhere else |
+| resolves every resolver from the module injector | `@Inject()`, scopes and `IAfterConstruct` behave as everywhere else; request-scoped resolver injectors also inherit the HTTP request bindings |
 | reports schema diagnostics at boot | a resolver that cannot be wired is found before traffic |
 
 A second `pipeGraphQL` on the same class and path is refused rather than mounting twice.
@@ -94,7 +94,7 @@ A second `pipeGraphQL` on the same class and path is refused rather than mountin
           ├─ a mutation over GET ──▶ 405, not executed
           │
           ▼
-    execute ──▶ one resolver per field, from the module injector
+    execute ──▶ one resolver per field, from the module injector (request-scoped resolvers inherit request bindings)
           │
           ▼
     {data, errors} serialised back

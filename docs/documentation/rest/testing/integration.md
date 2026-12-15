@@ -2,42 +2,59 @@
 template: main.html
 title: Integration Testing
 description: >-
-  Integration test a resty application against the real router with fakeHttpServer and FakeServerApi.
+  Integration test a resty application against a real HTTP server through pipeServer and a real
+  HTTP client.
 ---
 
 # Integration testing
-Unlike unit testing, which focuses on individual modules and classes,
-integration testing covers the interaction of classes and modules.
 
-Resty ships `fakeHttpServer`, which boots the real module graph and router without binding a socket, so an integration
-test exercises the same route registration and handler pipeline as production.
+Unlike unit testing, which focuses on individual modules and classes, integration testing covers the
+interaction of classes and modules through the real router and request pipeline.
 
-In the following example we will write a test which starts a fake server and executes `GET /`
-and compare the result that is actually sent to the client:
+Boot the real application on an ephemeral loopback port, send real HTTP requests and close the
+server in `finally`:
+
 ```ts
-import {fakeHttpServer, FakeServerApi} from "@typeix/resty";
+import {createServer, request as httpRequest} from "http";
+import {AddressInfo} from "net";
+import {pipeServer} from "@typeix/resty";
 import {ApplicationModule} from "@app/application.module";
 
-describe("Home controller", () => {
-  let fakeServer: FakeServerApi;
-
-  beforeEach(async () => {
-    fakeServer = await fakeHttpServer(ApplicationModule);
+function send(port: number, path: string): Promise<{status: number; body: string}> {
+  return new Promise((resolve, reject) => {
+    const req = httpRequest({host: "127.0.0.1", port, path, method: "GET", agent: false}, res => {
+      let body = "";
+      res.on("data", chunk => body += chunk);
+      res.on("end", () => resolve({status: res.statusCode as number, body}));
+    });
+    req.on("error", reject);
+    req.end();
   });
+}
 
-  test("GET /", async () => {
-    const result = await fakeServer.GET("/");
-
-    expect(result.getStatusCode()).toEqual(200);
-    expect(result.getBody().toString()).toContain("Home page example");
+describe("Home controller", () => {
+  it("answers GET /", async () => {
+    const server = createServer();
+    await pipeServer(server, ApplicationModule);
+    await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+    const port = (server.address() as AddressInfo).port;
+    try {
+      const response = await send(port, "/");
+      expect(response.status).toBe(200);
+      expect(response.body).toContain("Home page example");
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+    }
   });
 });
 ```
 
-`fakeServer` exposes a method per HTTP method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, ...). Each accepts a path,
-optional headers and an optional body, and returns a `FakeServerResponse` with `getBody()`, `getStatusCode()`,
-`getHeader(name)` and `getHeaders()`.
+This exercises HTTP parsing, method matching, request/response injection, interceptor order,
+response serialization and the `response.finish` scope cleanup that production relies on. Feature
+packages mount on the same server with `pipeGraphQL`, `pipeSwagger`, `pipeWebSocket`, `pipeStomp`,
+`pipeGrpc`, `pipeKafka`, `pipeBullMQ` or `pipeAI`.
 
-Use `fakeHttpServer(ApplicationModule, {mockProviders: [...]})` to replace a provider in the application graph for the
-test. It uses the same `pipeServer` path, so feature packages such as websockets and GraphQL can be tested against the
-same application instance.
+For concurrent isolation tests, start at least 20 concurrent requests and synchronize them with a
+barrier so they genuinely overlap, then assert each response contains only its own request state.
+See [Isolation and Lifecycle](../../testing/isolation-and-lifecycle.md) for the barrier pattern and
+the full scope model.

@@ -130,7 +130,9 @@ module injector and is rejected. The portable way to reach the request is always
 ## Resolver scope
 
 Resolvers default to **request scope**, which matches resty controllers: a fresh instance per HTTP request, created
-from a child injector that is destroyed on `response.finish`.
+from a child injector that is destroyed on `response.finish`. That child injector also inherits the HTTP request
+injector's local bindings (identity, identity context, request, response and the resolved route), so a request-scoped
+resolver can inject the request and the caller's identity exactly like a controller can.
 
 ```ts
 @Resolver()                                    // request scope, the default
@@ -143,12 +145,25 @@ class TaxonomyResolver {}
 | | `"request"` (default) | `"singleton"` |
 |---|---|---|
 | Instance | new per HTTP request | once, from the module injector |
-| Injected services | module scoped, shared | module scoped, shared |
+| Injected services | module scoped, shared, plus the request bindings | module scoped, shared |
 | Cost | one child injector per module per request | none after boot |
 | Per request state | safe | must never be stored |
 
 Only the resolver is per request, not the graph. A resolver that fans out over many items is still one instance for
 that operation, so a `@ResolveField` called per list item does not allocate per item.
+
+Because the request bindings are visible, the security package's method decorators work on resolver methods too:
+
+```ts
+@Resolver()
+class ArticlesResolver {
+  @Query(() => [Article])
+  @Guard("inGrant('EDITOR')")
+  adminArticles(@CurrentIdentity() who: Identity): Article[] {
+    return this.articles.forEditor(who.name);
+  }
+}
+```
 
 ## Context
 

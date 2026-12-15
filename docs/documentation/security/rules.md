@@ -232,13 +232,18 @@ guards: guards => guards
 ## What happens on a denial
 
 The chain sets the status and returns a small body, `{message, statusCode}`, which stops the handler from running.
-It does **not** throw: the router re-dispatches a thrown `RouterError` to the error route, and without an `@OnError`
-handler that lookup throws its own `404` and overwrites the status.
+It does **not** throw: the router would re-dispatch a thrown `RouterError` to the error route, and the chain already
+knows the status and the message. If a `RouterError` does reach the router and no `@OnError` route matches, the
+router keeps the error's own status instead of overwriting it with a `404`.
 
 | Caller | Status | Body |
 |---|---|---|
 | anonymous | `401` | `{message: challengeMessage, statusCode: 401}` |
 | authenticated | `403` | `{message: denialMessage, statusCode: 403}` |
+
+An expired identity (`expiresAt` in the past) is rejected by `isIdentityValid` and treated as a guest; a throwing
+credential checker is caught and treated as a failed authentication, so both answer `401` on an `identified()` rule,
+never a `500` or `404`.
 
 ## Next
 

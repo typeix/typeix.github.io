@@ -17,7 +17,9 @@ A credential is proof presented by a caller. This package recognises three kinds
 
 `DefaultAuthenticator` holds a list of checkers. For each request it asks every checker that `supports(kind)`
 in order, and the **first non-null answer wins**. A rejection is `null`, not an exception — a malformed token is a
-denial, never a `500`.
+denial, never a `500`. The guard chain then validates the returned identity with `isIdentityValid`: an identity
+whose `expiresAt` has passed falls back to guest, and a checker that throws is caught and treated as a failed
+authentication (`401`), not as an exception escaping the chain.
 
 ## The identity model
 

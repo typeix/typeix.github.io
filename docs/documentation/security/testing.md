@@ -255,8 +255,13 @@ As a reference for what a thorough security test suite looks like:
 | performance | parse and evaluate budgets, as regression guards |
 
 The HTTP integration suites caught what the unit tests could not: a wrong `decoratorArgs` shape that made every
-`@Guard` silently allow, an argument wipe in `invokeWithArgs`, a method denial surfacing as `404`, and a method rule
-that could not read the request at all. When you test your own integration, do the same — go through a real server.
+`@Guard` silently allow, an argument wipe in `invokeWithArgs`, a method denial surfacing as `404` (fixed: a
+`RouterError` now keeps its `403` when no `@OnError` route matches), and a method rule that could not read the request
+at all. When you test your own integration, do the same — go through a real server.
+
+The verification suite also covers expired identities (rejected via `isIdentityValid`), a throwing credential checker
+(answers `401`, not `500`/`404`), concurrent identity/tenant isolation, and GraphQL resolver `@Guard` /
+`@CurrentIdentity()` with the request bindings inherited from the HTTP request injector.
 
 ## Next
 

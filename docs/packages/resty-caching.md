@@ -19,13 +19,13 @@ never decides when your process connects.
 
 !!! info "Release"
 
-    `@typeix/resty-caching` arrived in **Typeix 9.7.0** and is current at **9.8.0**. It was the 20th
+    `@typeix/resty-caching` arrived in **Typeix 9.7.0** and is current at **10.0.0**. It was the 20th
     package and remains the only addon that does not depend on `@typeix/resty`.
 
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.8.0`
+- `@typeix/resty` `^10.0.0`
 - a Redis client, only if you use a Redis store
 
 ## Install

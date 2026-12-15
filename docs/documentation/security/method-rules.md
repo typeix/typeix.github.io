@@ -135,9 +135,7 @@ decorated property would still hold its initial value. For a service that needs 
 
 ## How a denial becomes a response
 
-A method rule throws `RouterError(403)`. Left alone, the router re-dispatches that to the error route, and without an
-`@OnError` handler that lookup throws its own `404` and overwrites the status. `GuardChain` wraps the handler and
-translates the error back into a status:
+A method rule throws `RouterError(403)`. `GuardChain` wraps the handler and translates the error back into a status:
 
 | Situation | Status |
 |---|---|
@@ -145,8 +143,10 @@ translates the error back into a status:
 | `@GuardResult` denies | `403` |
 | the route chain denied earlier | `401` or `403`, depending on the identity |
 
-That is why the chain must be in front of the method rules: `@SecurityConfiguration` does that. A `@Guard` used without
-it reaches the router's error handling directly and needs an `@OnError` handler to render `403` instead of `404`.
+That is why the chain belongs in front of the method rules: `@SecurityConfiguration` does that. A `@Guard` used
+without it reaches the router's error handling directly; the router keeps the `RouterError`'s `403` status when no
+`@OnError` route matches (a plain thrown error answers `500`). Add an `@OnError` handler only if you want to shape the
+error body.
 
 ## A custom method interceptor
 

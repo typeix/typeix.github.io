@@ -139,6 +139,8 @@ Errors do not escape to the server as an unhandled rejection:
 2. The error is placed in the injector, so an `@OnError` handler can `@Inject()` it.
 3. The request is **re-dispatched** through the same pipeline using the internal `ERROR` method, which is why
    `@OnError("*")` receives the usual route argument and can return a body like any handler.
+   When no `@OnError` route matches, the response keeps the original error status — the `RouterError` code, or `500`
+   for a plain thrown error — rather than being overwritten by the failed error-route lookup.
 4. If the error route itself throws, the fallback payload is JSON:
 
 ```json

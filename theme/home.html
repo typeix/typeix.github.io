@@ -136,6 +136,40 @@
 
   <section class="tx-section">
     <div class="tx-wrap">
+      <p class="tx-kicker">{{ home.isolation.kicker }}</p>
+      <h2 class="tx-h2">{{ home.isolation.title }}</h2>
+      <p class="tx-lede">{{ home.isolation.description }}</p>
+      <div class="tx-features">
+        {% for item in home.isolation.cards %}
+        <div class="tx-card">
+          <span class="tx-chip">{{ item.code }}</span>
+          <h3 class="tx-card__title">{{ item.title }}</h3>
+          <p class="tx-card__text">{{ item.description }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="tx-section tx-section--alt">
+    <div class="tx-wrap">
+      <p class="tx-kicker">{{ home.security.kicker }}</p>
+      <h2 class="tx-h2">{{ home.security.title }}</h2>
+      <p class="tx-lede">{{ home.security.description }}</p>
+      <div class="tx-features">
+        {% for item in home.security.cards %}
+        <div class="tx-card">
+          <span class="tx-chip">{{ item.code }}</span>
+          <h3 class="tx-card__title">{{ item.title }}</h3>
+          <p class="tx-card__text">{{ item.description }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="tx-section">
+    <div class="tx-wrap">
       <p class="tx-kicker">Packages</p>
       <h2 class="tx-h2">Pick what you need. Leave the rest.</h2>
       <div class="tx-pkgs">

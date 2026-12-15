@@ -20,7 +20,7 @@ router after `pipeServer`.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.8.0`
+- `@typeix/resty` `^10.0.0`
 - `graphql` `^16.0.0` as a peer dependency
 
 `graphql` is a peer on purpose: two copies of the package in one tree break `instanceof` checks inside the graphql

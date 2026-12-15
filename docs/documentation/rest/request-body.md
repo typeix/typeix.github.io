@@ -156,9 +156,9 @@ answers **400** for an empty body: `raw` skips the parse, not the emptiness chec
 
 A body failure does **not** reach `@OnError()`. The status is written on the response and the refusal
 body is returned, so the handler never throws and the error route is not re-dispatched. That is what
-keeps the 400 — routing a failure through `@OnError` is what would overwrite it with a 404 when no
-error route is registered. If you need to shape the error payload, use `validate` and put your message
-in the thrown `Error`, which becomes `@Body: <your message>`.
+keeps the 400 intact and keeps the refusal rendering deterministic. If you need to shape the error
+payload, use `validate` and put your message in the thrown `Error`, which becomes
+`@Body: <your message>`.
 
 ## Content types
 

@@ -108,9 +108,15 @@ Three consequences worth internalising:
   malformed body cannot be a side channel.
 - **The identity is on the request injector,** set by the chain and read by the handler. It is not on a
   singleton service, which is why `@CurrentIdentity()` is a parameter decorator and not a property one.
+  `@Guard` and `@CurrentIdentity()` also work on GraphQL resolver methods and parameters, because resolver
+  injectors inherit the HTTP request injector's bindings.
 - **A 404 carries no CORS headers.** The router matches methods strictly, so an `OPTIONS` against a
   `GET`-only route finds no rule at all — which is why the preflight is answered *inside* the chain,
   before routing can 404 it.
+
+Identity resolution is defensive: an identity whose `expiresAt` has passed is rejected by `isIdentityValid` and
+treated as a guest, and a credential checker that throws is caught and treated as a failed authentication. Both
+answer `401` on an `identified()` rule rather than surfacing a `500` or `404`.
 
 ## Identity and grants
 

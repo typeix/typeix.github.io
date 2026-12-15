@@ -14,7 +14,7 @@ endpoint is mounted on the resty router after `pipeServer`, following the same c
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.8.0`
+- `@typeix/resty` `^10.0.0`
 - `graphql` `^16.0.0` as a peer dependency
 
 `graphql` is a peer on purpose: two copies of the package in one tree break `instanceof` checks inside the graphql
@@ -147,7 +147,10 @@ nullable parent. With non-null root fields one failing resolver makes the whole 
 ## Resolver scope
 
 Resolvers default to **request scope**, which matches resty controllers: a fresh resolver instance per HTTP
-request, created from a child injector that is destroyed on `response.finish`.
+request, created from a child injector that is destroyed on `response.finish`. That child injector copies the HTTP
+request injector's local bindings (identity, identity context, request, response and resolved route), so
+request-scoped resolvers see the same request state as controllers and `@Guard` / `@CurrentIdentity()` work on
+resolver methods and parameters.
 
 ```ts
 @Resolver()                                    // request scope, the default
@@ -160,7 +163,7 @@ class TaxonomyResolver {}
 | | `"request"` (default) | `"singleton"` |
 |---|---|---|
 | Instance | new per HTTP request | once, from the module injector |
-| Injected services | module scoped, shared | module scoped, shared |
+| Injected services | module scoped, shared, plus the request bindings | module scoped, shared |
 | Cost | one child injector per module per request | none after boot |
 | Per request state | safe | must never be stored |
 

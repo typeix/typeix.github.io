@@ -20,8 +20,26 @@ what is not built yet. Everything listed as planned is a real gap, not a teaser;
 
 ## Latest release
 
-**9.8.0** is the current release and adds two packages, a telemetry system and several framework
-additions.
+**10.0.0** is the current release and focuses on runtime verification and hardening. The monorepo now
+ships a private, unpublished verification suite in `packages/testing`: **23 suites and 134 specs**
+covering every `resty-*` package plus DI, modules, metadata, router, utils and logger. Every runtime
+test boots a real server or listener and drives it with real clients, every concurrency scenario
+uses at least 20 concurrent users/requests/connections, and stress, memory and benchmark scripts are
+reproducible from the repository root.
+
+The verification work pinned and fixed nine framework defects: module provider/import ordering
+(`M-1`), provider unbinding after a failed `AfterConstruct` (`L-1`), recursive `Injector.destroy()`
+(`L-2`), handler error status when no `@OnError` route matches (`R-1`), expired identity enforcement
+(`S-1`), throwing credential checker handling (`S-2`), GraphQL resolver `@Guard` request bindings
+(`S-3`), `@CurrentIdentity()` on GraphQL resolver parameters (`S-4`), and Lambda decorator exports
+(`A-1`). See [Testing](documentation/testing/index.md) and
+[Verification Findings](documentation/testing/findings.md).
+
+The release also builds with TypeScript 6 strict settings and `isolatedModules` on Node 26, with
+type-only exports and imports split accordingly across the monorepo. See
+[Upgrading to 10.0.0](documentation/upgrading-to-10.md) for the full behaviour-change list and checklist.
+
+**9.8.0** added two packages, a telemetry system and several framework increments.
 
 [`@typeix/resty-bullmq`](packages/resty-bullmq.md) brings BullMQ to resty: `@BullMQController` and
 `@Job` declare queue workers from module metadata, a child injector is created **per job** by default,
@@ -98,8 +116,10 @@ any other route instead of leaving one unauthenticated hole. Six provider famili
 `text` wire formats, a middleware chain that wraps every model of every provider, and boot
 diagnostics that turn an unknown model into an error. [AI usage](documentation/ai/usage.md).
 
-## Shipped in the 9.x line
+## Shipped in the 9.x and 10.x lines
 
+* [`@typeix/testing`](documentation/testing/index.md) — private, unpublished verification package: 23 suites, 134 specs,
+  stress, memory and benchmark scripts (10.0.0)
 * [`@typeix/resty`](packages/resty.md) — async bootstrap, request scoped controllers and interceptors, HTTP, HTTPS and
   HTTP/2
 * [`@typeix/resty-graphql`](packages/resty-graphql.md) — code-first schema, query depth and field limits, error

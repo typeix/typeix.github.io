@@ -15,7 +15,7 @@ Azure and GCP adapters are planned.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^9.8.0`
+- `@typeix/resty` `^10.0.0`
 
 ## Installing
 
@@ -30,9 +30,24 @@ npm i @typeix/resty-aws-lambda
 | `lambdaServer(ApplicationModule, config?)` | returns a promise of an AWS Lambda handler wrapping the resty application |
 | `isGatewayProxyEvent(event)` | is the event an API Gateway proxy event |
 | `isGatewayProxyAuthEvent(event)` | is the event an API Gateway proxy event with an authorizer |
+| `LambdaEvent()` | parameter decorator injecting the current Lambda event |
+| `LambdaContext()` | parameter decorator injecting the current Lambda context |
 
 The adapter builds the resty application once, then reuses it across invocations, so the module graph and every
 singleton provider are created on the first (cold) invocation only.
+
+```ts
+import {Controller, GET} from "@typeix/resty";
+import {LambdaContext, LambdaEvent} from "@typeix/resty-aws-lambda";
+
+@Controller({path: "/"})
+class HomeController {
+  @GET()
+  actionGet(@LambdaEvent() event: any, @LambdaContext() context: any) {
+    return {requestId: context.awsRequestId, path: event.path};
+  }
+}
+```
 
 ## Configuration
 

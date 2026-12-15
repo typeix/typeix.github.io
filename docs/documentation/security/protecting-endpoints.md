@@ -66,6 +66,24 @@ await pipeGraphQL(server, Application, {path: "/graphql"});
 Authentication completes **before** query parsing for GraphQL, so an unauthenticated caller never reaches the schema
 executor and an expensive query cannot be used as an unauthenticated denial-of-service vector.
 
+Per-field rules use the same decorators as REST methods. Resolver injectors are children of the module injector but
+copy the HTTP request injector's local bindings (identity, identity context, request/response, resolved route), so
+`@Guard`, `@GuardResult` and `@CurrentIdentity()` work on resolvers:
+
+```ts
+@Resolver()
+class ArticlesResolver {
+  @Query(() => [Article])
+  @Guard("inGrant('EDITOR')")
+  adminArticles(@CurrentIdentity() who: Identity): Article[] {
+    return this.articles.forEditor(who.name);
+  }
+}
+```
+
+A method denial inside a resolver surfaces in the GraphQL `errors` array; the identity is still the caller resolved
+by the route-level chain.
+
 `/docs/**` covers the UI, the JSON document and every asset the UI loads, because the swagger package registers them
 as one prefix.
 

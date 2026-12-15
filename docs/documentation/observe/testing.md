@@ -3,7 +3,7 @@ template: main.html
 title: Observe testing
 description: >-
   Asserting spans in @typeix/resty-observe tests with a fake TELEMETRY collector, including
-  @TracedMethod, @TracedRequest and the in-memory BullMQ transport.
+  @TracedMethod, @TracedRequest against a real HTTP server and the in-memory BullMQ transport.
 ---
 # Testing telemetry
 
@@ -55,8 +55,9 @@ const {spans, telemetry} = createCollector();
 class Application {}
 ```
 
-For an HTTP test, `pipeServer(server, Application)` publishes a graph that already carries the
-collector; `fakeHttpServer(Application)` from `@typeix/resty` does the same without a real socket.
+For an HTTP test, boot a real server with `pipeServer(server, Application)`; the graph already
+carries the collector, and real requests exercise the HTTP server span and `@TracedRequest` nesting
+exactly as production does.
 
 ## Asserting `@TracedMethod`
 
@@ -91,10 +92,19 @@ With a route, the HTTP server span is created by the internal global middleware 
 adds a child; both share the active context:
 
 ```ts
+import {createServer} from "http";
+import {AddressInfo} from "net";
+import {pipeServer} from "@typeix/resty";
+
 const collector = createCollector();
 // ... Application with collector in shared_providers and POST /orders route ...
-const response = await fakeHttpServer(Application).then(app => app.POST("/orders", {...}, body));
+const server = createServer();
+await pipeServer(server, Application);
+await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+const port = (server.address() as AddressInfo).port;
+// send a real POST /orders through http.request ...
 await new Promise(resolve => setImmediate(resolve)); // the span ends after the response write
+await new Promise<void>(resolve => server.close(() => resolve()));
 
 const serverSpan = collector.spans.find(span => span.name.startsWith("HTTP "));
 const routeSpan = collector.spans.find(span => span.name === "orders.find");

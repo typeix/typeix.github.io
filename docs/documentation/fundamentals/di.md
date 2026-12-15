@@ -101,7 +101,7 @@ Injector.createAndResolve(ChildService, [
 | ------------------- | ------------------------------------ |
 | `@Injectable()`     | Specifies that Typeix can use this class in the DI system. Decorators can be used on classes only. |
 | `@Inject()`         | Specifies DI system, which object to provide when object is created. If there is no provider defined DI will throw error with explanation. |
-| `@AfterConstruct()` | Specifies DI system, what to execute immediately after object is created. |
+| `@AfterConstruct()` | Specifies DI system, what to execute immediately after object is created. If the hook throws, the provider is unbound from the injector and `createAndResolve` rejects. |
 | `@CreateProvider()` | Specifies DI system, to create new provider on injection point. This will create new object even if there is a provider defined in parent Injector. |
 
 ## Provider Types

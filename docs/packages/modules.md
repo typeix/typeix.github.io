@@ -128,6 +128,10 @@ class ApplicationModuleB {
 
 ```
 
+Exported providers of an imported module are bound **before** the importing module's own providers are constructed,
+so a provider declared in `providers` can inject a provider exported by an imported module. When the importing module
+also declares the same token itself, the local declaration wins.
+
 
 ## ModuleInjector
 !!! note "Mutable providers"

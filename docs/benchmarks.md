@@ -2,7 +2,6 @@
 template: main.html
 title: Typeix Benchmarks
 hide:
-  - navigation
   - toc
 description: >-
   Typeix benchmark results against Express, Fastify and NestJS on Node 26, plus the exact source code each framework ran.
@@ -347,6 +346,19 @@ JavaScript where the file is written directly. Every one of them produces the sa
   twenty times lower on Node 14 with a different machine.
 
 Reproduce them on your own hardware before drawing conclusions about your deployment.
+
+## From benchmarks to verification
+
+Benchmarking did more than measure overhead: running every transport and every request path turned up framework
+defects that a happy-path test suite would not have seen. That work grew into the private `@typeix/testing`
+verification package — 23 suites, 134 specs — which exercises DI, request isolation, lifecycle cleanup, security,
+GraphQL, WebSocket, Socket.IO, STOMP, Kafka, BullMQ, gRPC, AWS Lambda, Swagger, caching, observe and AI against
+real servers and clients, with at least 20 concurrent users/requests/connections in every scenario.
+
+That suite pinned and helped fix nine framework defects — including provider/export ordering, recursive injector
+destroy, the error status when no `@OnError` route matches, expired identity enforcement, throwing credential
+checker handling and GraphQL resolver `@Guard` / `@CurrentIdentity()` — all documented under
+[Testing](documentation/testing/index.md) and [Verification Findings](documentation/testing/findings.md).
 
 ## Historical results
 
