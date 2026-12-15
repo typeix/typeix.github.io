@@ -2,6 +2,7 @@
 template: main.html
 title: Typeix Benchmarks
 hide:
+  - navigation
   - toc
 description: >-
   Typeix benchmark results against Express, Fastify and NestJS on Node 26, plus the exact source code each framework ran.
@@ -9,10 +10,10 @@ description: >-
 
 # Benchmarks
 
-I am not a fan of micro benchmarks, because real applications can be optimised on many layers. Every implementation
-below answers `GET /` returning `{"hello":"world"}` — the two `* + security/swagger` variants also register 14
-operations across 8 routes with guards and Swagger annotations, so their numbers include that extra setup and guard
-overhead while the measured request is still `GET /`. The numbers describe routing, security checking and serialization
+I am not a fan of micro benchmarks, because real applications can be optimised on many layers. The plain
+implementations below answer `GET /` returning `{"hello":"world"}`, while the two `* + security/swagger` variants cycle
+through all 14 operations across 8 routes with guards, request bodies and Swagger annotations, so their numbers include
+that extra setup and guard overhead on every route. The numbers describe routing, security checking and serialization
 overhead, not the cost of your database, your templates or your business logic. Use them as an upper bound on framework
 overhead and as a starting point, then measure your own workload.
 
@@ -30,14 +31,14 @@ All implementations are **clustered across the available CPUs**, so throughput i
 
 |                          | Version     | Router | Requests/s | Latency | Throughput/MB |
 | :--                      | :--         | :--:   | --:        | --:     | --:           |
-| `@typeix/router`                                  | ^10.0.0     | ✓      |     341958 | 2.36    |         47.87 |
-| `@typeix/resty`                                   | ^10.0.0     | ✓      |     337773 | 2.33    |         47.29 |
-| `@typeix/resty` + security/swagger                | ^10.0.0     | ✓      |     332896 | 2.35    |         46.61 |
-| `express`                                         | ^5.3.0      | ✓      |     309549 | 2.62    |         57.88 |
-| `fastify`                                         | ^5.12.9     | ✓      |     303251 | 2.84    |         57.01 |
-| `@nestjs/platform-fastify`                        | ^12.7.0     | ✓      |     296126 | 2.80    |         55.67 |
-| `@nestjs/platform-express`                        | ^12.7.0     | ✓      |     199949 | 4.49    |         50.39 |
-| `@nestjs/platform-express` + passport-jwt/swagger | ^12.7.0     | ✓      |     192560 | 4.69    |         48.52 |
+| `@typeix/resty`                                   | ^10.0.0     | ✓      |     345530 | 2.29    |         48.38 |
+| `@typeix/router`                                  | ^10.0.0     | ✓      |     327782 | 2.44    |         45.89 |
+| `express`                                         | ^5.3.0      | ✓      |     304768 | 2.79    |         57.00 |
+| `fastify`                                         | ^5.12.9     | ✓      |     304032 | 2.70    |         57.16 |
+| `@nestjs/platform-fastify`                        | ^12.7.0     | ✓      |     291072 | 2.85    |         54.72 |
+| `@typeix/resty` + security/swagger                | ^10.0.0     | ✓      |     222250 | 4.01    |         32.89 |
+| `@nestjs/platform-express`                        | ^12.7.0     | ✓      |     197315 | 4.57    |         49.73 |
+| `@nestjs/platform-express` + passport-jwt/swagger | ^12.7.0     | ✓      |      84322 | 11.37   |         22.01 |
 
 :fontawesome-brands-github: Source, harness and raw results: [typeix/benchmarks](https://github.com/typeix/benchmarks).
 Each row comes from the matching file in `results/`; the first column is the module the harness forked.
@@ -46,8 +47,8 @@ Each row comes from the matching file in `results/`; the first column is the mod
 
 The measured workload is deliberately trivial: one route, one small JSON object, no templating, no I/O. That isolates
 the framework's own cost — route matching, dependency resolution, serialization — and keeps the comparison
-like-for-like across eight very different designs. The two secured variants additionally register 14 operations across
-8 routes with security guards and Swagger annotations, measuring the cost of carrying those layers.
+like-for-like across eight very different designs. The two secured variants cycle through all 14 operations across 8
+routes on every request mix, with security guards and Swagger annotations, measuring the cost of carrying those layers.
 
 Every implementation is wrapped in the same cluster helper, so all eight use every CPU in the container:
 
@@ -407,7 +408,7 @@ JavaScript where the file is written directly. Every one of them produces the sa
     @Controller({path: "/users"})
     class UsersController {
       @GET()
-      @Guard("inGrant('ROLE_USER')")
+      @Guard("inGrant('USER')")
       @ApiBearerAuth()
       @ApiOperation({summary: "List users"})
       @ApiQuery({name: "page", required: false, type: Number, example: 1})
@@ -418,17 +419,17 @@ JavaScript where the file is written directly. Every one of them produces the sa
       }
 
       @POST()
-      @Guard("inGrant('ROLE_USER')")
+      @Guard("inGrant('USER')")
       @ApiBearerAuth()
       @ApiOperation({summary: "Create a user"})
       @ApiBody({type: CreateUserDto})
       @ApiResponse({status: 201, type: UserDto})
       create(@Body() user: CreateUserDto) {
-        return {id: "u-1", name: user.name};
+        return {id: "u-1", name: user?.name ?? "Ada"};
       }
 
       @GET("/<id>")
-      @Guard("inGrant('ROLE_USER')")
+      @Guard("inGrant('USER')")
       @ApiBearerAuth()
       @ApiOperation({summary: "Get a user"})
       @ApiParam({name: "id", example: "u-1"})
@@ -439,29 +440,29 @@ JavaScript where the file is written directly. Every one of them produces the sa
       }
 
       @PUT("/<id>")
-      @Guard("inGrant('ROLE_USER')")
+      @Guard("inGrant('USER')")
       @ApiBearerAuth()
       @ApiOperation({summary: "Replace a user"})
       @ApiParam({name: "id", example: "u-1"})
       @ApiBody({type: CreateUserDto})
       @ApiResponse({status: 200, type: UserDto})
       replace(@PathParam("id") id: string, @Body() user: CreateUserDto) {
-        return {id, name: user.name};
+        return {id, name: user?.name ?? "Ada"};
       }
 
       @PATCH("/<id>")
-      @Guard("inGrant('ROLE_USER')")
+      @Guard("inGrant('USER')")
       @ApiBearerAuth()
       @ApiOperation({summary: "Patch a user"})
       @ApiParam({name: "id", example: "u-1"})
       @ApiBody({type: CreateUserDto})
       @ApiResponse({status: 200, type: UserDto})
       patch(@PathParam("id") id: string, @Body() user: CreateUserDto) {
-        return {id, name: user.name};
+        return {id, name: user?.name ?? "Ada"};
       }
 
       @DELETE("/<id>")
-      @Guard("inGrant('ROLE_USER')")
+      @Guard("inGrant('USER')")
       @ApiBearerAuth()
       @ApiOperation({summary: "Delete a user"})
       @ApiParam({name: "id", example: "u-1"})
@@ -508,7 +509,7 @@ JavaScript where the file is written directly. Every one of them produces the sa
       @ApiBody({type: ProductDto})
       @ApiResponse({status: 201, type: ProductDto})
       create(@Body() product: ProductDto) {
-        return product;
+        return product ?? {id: "p-1", name: "Keyboard"};
       }
     }
 
@@ -528,15 +529,17 @@ JavaScript where the file is written directly. Every one of them produces the sa
       @ApiBody({type: OrderDto})
       @ApiResponse({status: 201, type: OrderDto})
       create(@Body() order: OrderDto) {
-        return order;
+        return order ?? {id: "o-1", userId: "u-1"};
       }
     }
+
+    const API_TOKEN = process.env.API_TOKEN ?? "benchmark-api-token";
 
     const authenticator = {
       provide: DefaultAuthenticator,
       useFactory: () => new DefaultAuthenticator()
         .add(new TokenChecker(token =>
-          token === process.env.API_TOKEN
+          token === API_TOKEN
             ? identityOf({name: "bench", grants: ["ROLE_USER", "users:read", "users:write"]})
             : null
         ))
@@ -718,7 +721,7 @@ JavaScript where the file is written directly. Every one of them produces the sa
       @ApiBody({type: CreateUserDto})
       @ApiResponse({status: 201, type: UserDto})
       create(@Body() user: CreateUserDto): UserDto {
-        return {id: "u-1", name: user.name};
+        return {id: "u-1", name: user?.name ?? "Ada"};
       }
 
       @Get(":id")
@@ -740,7 +743,7 @@ JavaScript where the file is written directly. Every one of them produces the sa
       @ApiBody({type: CreateUserDto})
       @ApiResponse({status: 200, type: UserDto})
       replace(@Param("id") id: string, @Body() user: CreateUserDto): UserDto {
-        return {id, name: user.name};
+        return {id, name: user?.name ?? "Ada"};
       }
 
       @Patch(":id")
@@ -751,7 +754,7 @@ JavaScript where the file is written directly. Every one of them produces the sa
       @ApiBody({type: CreateUserDto})
       @ApiResponse({status: 200, type: UserDto})
       patch(@Param("id") id: string, @Body() user: CreateUserDto): UserDto {
-        return {id, name: user.name};
+        return {id, name: user?.name ?? "Ada"};
       }
 
       @Delete(":id")
@@ -803,7 +806,7 @@ JavaScript where the file is written directly. Every one of them produces the sa
       @ApiBody({type: ProductDto})
       @ApiResponse({status: 201, type: ProductDto})
       create(@Body() product: ProductDto): ProductDto {
-        return product;
+        return product ?? {id: "p-1", name: "Keyboard"};
       }
     }
 
@@ -824,7 +827,7 @@ JavaScript where the file is written directly. Every one of them produces the sa
       @ApiBody({type: OrderDto})
       @ApiResponse({status: 201, type: OrderDto})
       create(@Body() order: OrderDto): OrderDto {
-        return order;
+        return order ?? {id: "o-1", userId: "u-1"};
       }
     }
 
@@ -868,14 +871,18 @@ JavaScript where the file is written directly. Every one of them produces the sa
 
 - **Express and NestJS report higher throughput/MB with fewer requests.** Their responses carry more headers, so the
   same request count moves more bytes. Bytes per second is not a quality signal; requests per second and latency are.
-- **The spread is modest.** Roughly 342k vs 193k requests/s between the fastest and slowest implementation here — about
-  77%. At this level, framework choice is rarely what limits an application; your database calls and payload sizes are.
+- **The single-route spread is modest.** Among the plain implementations, the range is roughly 346k vs 197k requests/s
+  — about 75%. At this level, framework choice is rarely what limits an application; your database calls and payload
+  sizes are.
 - **Clustering flattens differences.** With four workers, per-request CPU cost is divided by four, so absolute numbers
   are container-shaped. Compare ratios, not absolute request counts.
-- **`@typeix/router` and `@typeix/resty` are not rivals.** Resty is the full framework built on the same router; the two
-  measure within noise of each other, and resty's secured variant adds guards and Swagger with only a small drop.
-- **The secured NestJS variant costs more.** Passport-JWT guards and Swagger on top of Express bring NestJS from about
-  200k to 193k requests/s here; the Typeix secured variant keeps pace with plain resty at about 333k.
+- **`@typeix/router` and `@typeix/resty` are not rivals.** Resty is the full framework built on the same router; both
+  are near the top of the plain rows here, and resty's secured variant lands at about 222k while carrying guards and
+  Swagger across all 14 routes.
+- **The secured rows measure a different workload.** They cycle through all 14 operations across 8 routes, including
+  guarded POST/PUT/PATCH/DELETE requests and token or JWT verification, so NestJS Express falls from about 197k on
+  `GET /` to 84k and Typeix resty from 346k to 222k. Compare the secured rows with each other rather than with the
+  single-route rows.
 - **Node version matters more than the framework.** These are Node 26 LTS figures; the 2021 numbers below are ten to
   twenty times lower on Node 14 with a different machine.
 
