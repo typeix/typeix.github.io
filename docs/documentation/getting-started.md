@@ -28,11 +28,11 @@ install `@typeix/resty` directly.
 | Node.js | `^26.0.0` (LTS only) |
 | TypeScript | 6.x |
 | Compiler options | `experimentalDecorators` and `emitDecoratorMetadata` enabled; `strict` and `isolatedModules` recommended |
-| Module system | `module: "Node16"` with `moduleResolution: "Node16"` and `target: "ES2023"` (CommonJS output on Node 26) |
+| Module system | `module: "nodenext"` with `moduleResolution: "nodenext"` and `target: "ES2023"` |
 
 Decorator metadata is what makes the framework work, so `emitDecoratorMetadata` is required, not optional. Since
 Typeix 10 the framework packages are built with the strict TypeScript 6 configuration: `strict: true`,
-`isolatedModules: true`, `module: "Node16"` with `moduleResolution: "Node16"`, `target: "ES2023"`, `tslib` for the
+`isolatedModules: true`, `module: "nodenext"` with `moduleResolution: "nodenext"`, `target: "ES2023"`, `tslib` for the
 emitted helpers and `useDefineForClassFields: false` so class-field overrides keep their runtime semantics.
 Type-only exports are declared with `export type` and type-only imports with `import type`, so a consumer build with
 `isolatedModules` enabled stays compatible. See [Upgrading to Typeix 10](upgrading-to-10.md).

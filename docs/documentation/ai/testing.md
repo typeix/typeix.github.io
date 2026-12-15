@@ -231,7 +231,7 @@ middleware that runs but whose return value is dropped is a middleware that does
 
 The four names are the whole ESM closure of `ai` — `@workflow/serde` is the easy one to miss, because
 it only surfaces after the first two are fixed, and `zod` needs it too. Node itself needs none of
-this: it loads the ESM package through `require` natively, which is what lets a CommonJS application
+this: it loads the ESM package through `require` natively, which is what lets the resty-ai runtime
 use the SDK at all.
 
 ## Next

@@ -409,9 +409,8 @@ By Creating custom TypeORM logger we can integrate it with Typeix Logger:
 ```ts
 import {Logger as TypeOrmLogger, QueryRunner} from "typeorm";
 import {Inject, Injectable, Logger} from "@typeix/resty";
-import * as chalk from "chalk";
-
-const highlight = require('cli-highlight').highlight
+import chalk from "chalk";
+import {highlight} from "cli-highlight";
 
 @Injectable()
 export class PgLoggerConfig implements TypeOrmLogger {

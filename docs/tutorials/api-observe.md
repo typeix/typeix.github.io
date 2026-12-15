@@ -140,7 +140,7 @@ API, and skipping it keeps the example free of global state.
 ### Why pass `tracerProvider` instead of letting it resolve
 
 The decorator accepts a `tracer`, a `tracerProvider` (this case) or an `api`. With none of them it tries
-to `require("@opentelemetry/api")` lazily and, if that fails, **publishes nothing instead of failing the
+to load `@opentelemetry/api` lazily and, if that fails, **publishes nothing instead of failing the
 boot** — telemetry off, application up. Passing the provider makes the example self-contained and keeps
 the tracer in this process, where `GET /admin/spans` can read it.
 

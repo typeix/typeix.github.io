@@ -211,8 +211,8 @@ Two harness details that matter:
 
 - **A grpc-js client needs a real `Metadata` instance.** A plain object is silently dropped, which looks
   exactly like a handler that never received its metadata.
-- **Proto paths are anchored with `require.resolve`**, not `__dirname` arithmetic, which breaks if the file
-  moves.
+- **Proto paths are anchored by resolving the installed package**, not hard-coded relative paths, which
+  break if the file moves.
 
 ## Pitfalls
 

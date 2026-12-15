@@ -19,7 +19,7 @@ import {loadSync} from "@grpc/proto-loader";
 import {RootModule} from "@typeix/resty";
 import {GrpcConfiguration, grpcServer, pipeGrpc, shutdownGrpc} from "@typeix/resty-grpc";
 
-const FIXTURES = join(__dirname, "..", "fixtures");
+const FIXTURES = join(import.meta.dirname, "..", "fixtures");
 const definition = loadSync([join(FIXTURES, "hello.proto")], {
   keepCase: true, longs: String, enums: String, defaults: true, oneofs: true
 });

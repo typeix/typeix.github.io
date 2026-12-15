@@ -306,8 +306,8 @@ expect(response.getBody().toString()).toEqual("Hello World!");
 
 !!! warning "`import * as chalk` breaks the query logger"
 
-    `pgdatasource.logger.config.ts` must use `import chalk = require("chalk")`. The CommonJS
-    `__importStar` helper copies a module through `Object.getOwnPropertyNames`, and chalk exposes
+    `pgdatasource.logger.config.ts` must use `import chalk from "chalk"`. A namespace import
+    (`import * as chalk`) copies a module through `Object.getOwnPropertyNames`, and chalk exposes
     its styles as non-enumerable getters — so `chalk.white` is `undefined` and the first logged
     query throws `TypeError: chalk.white is not a function`. The symptom only appears once a query
     runs, which makes it look like a database problem.

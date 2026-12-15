@@ -37,7 +37,7 @@ with the HTTP protocol.
 
 - Node.js `^26.0.0`
 - TypeScript 6 with `experimentalDecorators` and `emitDecoratorMetadata` enabled
-- `module: "Node16"`, `moduleResolution: "Node16"`, `target: "ES2023"`, `strict` and `isolatedModules` enabled (the Typeix 10 build configuration)
+- `module: "nodenext"`, `moduleResolution: "nodenext"`, `target: "ES2023"`, `strict` and `isolatedModules` enabled (the Typeix 10 build configuration)
 
 ## Quick Start
 

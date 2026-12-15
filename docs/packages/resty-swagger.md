@@ -292,7 +292,7 @@ A build time export can run in CI to keep a published spec under version control
 ```json
 {
   "scripts": {
-    "openapi": "ts-node -e \"import {SwaggerModule} from '@typeix/resty-swagger'; SwaggerModule.writeDocument(SwaggerModule.createDocument(require('./src/app.module').Application), 'openapi.json')\""
+    "openapi": "ts-node -e \"import {SwaggerModule} from '@typeix/resty-swagger'; import {Application} from './src/app.module'; SwaggerModule.writeDocument(SwaggerModule.createDocument(Application), 'openapi.json')\""
   }
 }
 ```

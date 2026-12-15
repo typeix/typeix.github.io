@@ -118,7 +118,7 @@ in the wrong order — calling it before `pipeServer` throws immediately.
 To exercise `@Subscribe`, use a Socket.IO client:
 
 ```js
-const {io} = require("socket.io-client");
+import {io} from "socket.io-client";
 const socket = io("http://localhost:8080");
 socket.on("connect", () => socket.emit("message", "hello"));
 socket.on("message", payload => console.log(payload)); // {"message":"RECEIVED: hello"}

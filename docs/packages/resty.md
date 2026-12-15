@@ -25,11 +25,11 @@ Resty has unique features:
 |---|---|
 | Node.js | `^26.0.0` (LTS only) |
 | TypeScript | 6.x, with `experimentalDecorators` and `emitDecoratorMetadata` enabled; `strict` and `isolatedModules` recommended |
-| Module system | `module: "Node16"` with `moduleResolution: "Node16"` and `target: "ES2023"` (CommonJS output on Node 26) |
+| Module system | `module: "nodenext"` with `moduleResolution: "nodenext"` and `target: "ES2023"` |
 
 Decorator metadata is what makes the framework work, so `emitDecoratorMetadata` is required, not optional. Since
 Typeix 10 the framework packages build with the strict TypeScript 6 configuration (`strict`, `isolatedModules`,
-`module: "Node16"`, `target: "ES2023"`, `useDefineForClassFields: false`) and declare type-only exports with
+`module: "nodenext"`, `target: "ES2023"`, `useDefineForClassFields: false`) and declare type-only exports with
 `export type` and type-only imports with `import type`. See [Upgrading to Typeix 10](../documentation/upgrading-to-10.md).
 
 ## Bootstrapping

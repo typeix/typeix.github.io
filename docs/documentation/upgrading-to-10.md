@@ -21,22 +21,21 @@ fields without changing behaviour, and applications can upgrade straight to `10.
 |---|---|
 | Node.js | `^26.0.0` (LTS only) |
 | TypeScript | 6.x |
-| Framework build | `module` + `moduleResolution` `Node16`, `target` `ES2023`, `strict`, `isolatedModules`, `experimentalDecorators`, `emitDecoratorMetadata`, `useDefineForClassFields: false`, `importHelpers` with `tslib` |
+| Framework build | `module` + `moduleResolution` `nodenext`, `target` `ES2023`, `strict`, `isolatedModules`, `experimentalDecorators`, `emitDecoratorMetadata`, `useDefineForClassFields: false`, `importHelpers` with `tslib` |
 | Framework tests | Jest 30 with `ts-jest` |
 
 An application does not have to copy every framework compiler option, but it must keep
-`experimentalDecorators` and `emitDecoratorMetadata` enabled. Typeix packages remain CommonJS output
-(`require` / `exports`), so a CommonJS Node 26 application loads them without an ESM interop layer; an
-application built with `isolatedModules` also works because the framework's type-only exports and imports
-are explicit (`export type` / `import type`).
+`experimentalDecorators` and `emitDecoratorMetadata` enabled. Typeix packages target Node 26 with
+`module` and `moduleResolution` set to `nodenext`; an application built with `isolatedModules` also works
+because the framework's type-only exports and imports are explicit (`export type` / `import type`).
 
 ## Recommended `tsconfig.json`
 
 ```json
 {
   "compilerOptions": {
-    "module": "Node16",
-    "moduleResolution": "Node16",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "target": "ES2023",
     "strict": true,
     "isolatedModules": true,
