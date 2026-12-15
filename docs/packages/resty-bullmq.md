@@ -16,12 +16,12 @@ job values injected as parameters, interceptors and a producer published on the 
 
 !!! info "Release"
 
-    `@typeix/resty-bullmq` arrived in **Typeix 9.8.0** and is current at **10.0.0**.
+    `@typeix/resty-bullmq` arrived in **Typeix 9.8.0** and is current at **10.2.0**.
 
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^10.0.0`
+- `@typeix/resty` `^10.2.0`
 - a BullMQ-supported Redis driver (`ioredis`, or another driver BullMQ accepts) to talk to a real queue
 
 ## Install

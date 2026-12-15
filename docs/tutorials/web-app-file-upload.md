@@ -352,16 +352,23 @@ without global middleware.
 
 ## Tests
 
-Fourteen tests, no e2e directory, no database:
+`npm test` runs **43 tests in ten suites** under `src/` with no database; `npm run test:e2e` adds a
+**3-test e2e suite** in `test/app.e2e-spec.ts` (one of the few starters with a separate e2e directory and
+script):
 
 | File | Kind | Covers |
 |---|---|---|
+| `components/assets-loader.service-spec.ts` | unit | `publicPath` containment and `load` |
+| `components/dynamic-route.rule-spec.ts` | unit | the custom `IRoute`: stored paths, method filtering, headers |
+| `components/in-memory-cache.service-spec.ts` | unit | TTL cache `set`/`get`/`has`/`off` |
+| `components/interceptors/request/cache.interceptor-spec.ts` | unit | the caching request interceptor: hit, miss, path key |
 | `controllers/assets.controller.unit-spec.ts` | unit | `fileLoadAction`, `faviconLoader` |
 | `controllers/home.controller.unit-spec.ts` | unit | the render path |
-| `controllers/home.controller.integration-spec.ts` | integration | `/` and `/params/:id/:name` through the real router |
+| `controllers/home.controller.integration-spec.ts` | integration | `/` and `/params/<id>/<name>` through the real router |
 | `modules/admin/controllers/admin-home.controller.integration-spec.ts` | integration | index, and both error actions |
 | `modules/file-upload/controllers/file-upload.controller.unit-spec.ts` | unit | render and upload branches |
 | `swagger-spec.ts` | build-time | the document still lists every expressible route |
+| `test/app.e2e-spec.ts` | e2e | `GET /`, `/dynamic` through the rule, `/not-stored` answering 404 |
 
 The swagger spec is explicit about what is *not* in the document:
 

@@ -35,7 +35,7 @@ Typeix 10 the framework packages are built with the strict TypeScript 6 configur
 `isolatedModules: true`, `module: "Node16"` with `moduleResolution: "Node16"`, `target: "ES2023"`, `tslib` for the
 emitted helpers and `useDefineForClassFields: false` so class-field overrides keep their runtime semantics.
 Type-only exports are declared with `export type` and type-only imports with `import type`, so a consumer build with
-`isolatedModules` enabled stays compatible. See [Upgrading to 10.0.0](upgrading-to-10.md).
+`isolatedModules` enabled stays compatible. See [Upgrading to Typeix 10](upgrading-to-10.md).
 
 ## Description
 

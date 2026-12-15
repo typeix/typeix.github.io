@@ -30,7 +30,7 @@ Resty has unique features:
 Decorator metadata is what makes the framework work, so `emitDecoratorMetadata` is required, not optional. Since
 Typeix 10 the framework packages build with the strict TypeScript 6 configuration (`strict`, `isolatedModules`,
 `module: "Node16"`, `target: "ES2023"`, `useDefineForClassFields: false`) and declare type-only exports with
-`export type` and type-only imports with `import type`. See [Upgrading to 10.0.0](../documentation/upgrading-to-10.md).
+`export type` and type-only imports with `import type`. See [Upgrading to Typeix 10](../documentation/upgrading-to-10.md).
 
 ## Bootstrapping
 

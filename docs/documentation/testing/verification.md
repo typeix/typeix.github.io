@@ -16,8 +16,8 @@ Current state:
 - **23 suites, 134 specs**, all passing
 - lint and typecheck clean
 - root `npm test` green across all 23 workspace packages
-- Covers 19 of the 20 `@typeix/*` packages; only the two tooling packages `cli` and `schematics` have
-  their own dedicated suites
+- Exercises every `resty-*` package plus `di`, `modules`, `metadata`, `router`, `utils` and `logger` — all 20
+  runtime and base packages; only the two tooling packages `cli` and `schematics` rely on their own suites
 
 ## Why a separate package
 

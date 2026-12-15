@@ -152,11 +152,19 @@ A schema regression — a field losing its decorator, a return type changing sha
 longer being a provider — fails a test that runs in milliseconds and needs no infrastructure. Pair
 it with the OpenAPI document test and both contracts are locked without opening a port.
 
+`npm test` runs **32 tests in eight suites** under `src/`; `test/app.e2e-spec.ts` is the separate e2e entry:
+
 | File | Kind | Proves |
 |---|---|---|
 | `graphql-schema.spec.ts` | build-time | the GraphQL schema shape |
 | `swagger.spec.ts` | build-time | the REST document and `User` component |
+| `modules/data-store/controllers/graphql/user.resolver.spec.ts` | unit | `users` resolver delegates to the service |
+| `modules/data-store/controllers/rest/user.controller.spec.ts` | unit | REST controller over the transactional repository |
+| `modules/data-store/services/user.service.spec.ts` | unit | `find` and `save` |
+| `modules/data-store/configs/pgdatasource.config.spec.ts` | unit | data source accessors |
+| `modules/data-store/configs/pgdatasource.logger.config.spec.ts` | unit | logger routing and `Query:` prefix |
 | `app.controller.spec.ts` | unit | health check handler |
+| `test/app.e2e-spec.ts` | e2e | `GET /` through the real router |
 
 ## Running against Postgres
 

@@ -259,10 +259,13 @@ endpoint publishes its own SDL and playground instead.
 
 ## Tests
 
+`npm test` runs **10 tests in seven suites** under `src/`; `test/app.e2e-spec.ts` is the separate e2e
+entry:
+
 | File | Kind | What it proves |
 |---|---|---|
 | `controllers/graphql/test/*.integration-spec.ts` | integration | real HTTP queries against a real listener |
-| `controllers/rest/test/*.spec.ts` | unit | controller behaviour |
+| `controllers/rest/test/*.spec.ts` | unit and integration | controller behaviour |
 | `swagger.spec.ts` | build-time | only the REST routes and both components appear |
 
 The GraphQL tests bind port `0` and post JSON, because `pipeGraphQL` needs a `server.Server` and

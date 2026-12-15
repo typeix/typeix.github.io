@@ -313,8 +313,8 @@ interceptor runs, so `anyRequest` protects endpoints, not typos.
 ## Tests
 
 ```shell
-npm run test        # unit, no server
-npm run test:e2e    # http assertions against a real listener
+npm run test        # 158 tests, 14 suites, no server
+npm run test:e2e    # 58 tests, http assertions against a real listener
 npm run test:cov    # unit with coverage thresholds
 ```
 

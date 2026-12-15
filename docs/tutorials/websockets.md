@@ -140,10 +140,16 @@ or a comment on the event contract. Pretending otherwise produces an OpenAPI doc
 
 ## Tests
 
+`npm test` runs **10 tests in four suites** under `src/`; `test/app.e2e-spec.ts` is the separate e2e
+entry:
+
 | File | Kind | Covers |
 |---|---|---|
 | `app.controller.spec.ts` | unit | the HTTP handler |
+| `app.controller-socket.spec.ts` | unit | the socket handler: echo, binary flag, handshake logging |
+| `app.module.spec.ts` | wiring | the root module graph and shared `Logger` |
 | `swagger.spec.ts` | build-time | the document lists only `/`, and the socket controller stays out |
+| `test/app.e2e-spec.ts` | e2e | `GET /` through the real router |
 
 ## Pitfalls
 

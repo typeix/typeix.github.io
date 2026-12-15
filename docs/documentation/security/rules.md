@@ -24,6 +24,11 @@ list on the root module, evaluated in order, and the **first match wins**.
 Each expression is parsed **once**, when the class is defined, and the resulting tree is stored on the rule. A
 request only walks that tree, so no parsing ever happens while serving traffic, and a typo fails at boot.
 
+The guard chain also receives the matched route rule from the router (`IResolvedRoute.rule`), so after the first
+request for a route, method and pathname the selected guard rule is cached and the rule list is not scanned again —
+warm requests evaluate only the winning rule's tree. The standalone `guards.allows()` helper keeps the linear
+first-match walk.
+
 ## `match` and `anyRequest`
 
 | Method | Purpose |

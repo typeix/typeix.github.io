@@ -1,15 +1,19 @@
 ---
 template: main.html
-title: Upgrading to 10.0.0
+title: Upgrading to Typeix 10
 description: >-
-  What changed in Typeix 10.0.0: Node 26 and TypeScript 6 build settings, isolatedModules type-only
-  exports, the nine behaviour fixes from the verification suite, and the upgrade checklist.
+  What changed in Typeix 10: Node 26 and TypeScript 6 build settings, isolatedModules type-only
+  exports, the nine behaviour fixes from the verification suite, the 10.1.0/10.2.0 router and guard
+  cache additions, and the upgrade checklist.
 ---
-# Upgrading to 10.0.0
+# Upgrading to Typeix 10
 
 Typeix 10.0.0 is the first major release in the TypeScript 6 / Node 26 line. It raises the build
 toolchain to strict TypeScript 6 with `isolatedModules`, fixes nine framework defects surfaced by the new
 verification suite, and adds a small number of lifecycle and identity behaviours that applications may notice.
+
+The 10.1.0 and 10.2.0 minor releases are additive: they add route/guard caching and `IResolvedRoute`
+fields without changing behaviour, and applications can upgrade straight to `10.2.0`.
 
 ## Requirements
 
@@ -106,6 +110,25 @@ the corrected behaviour by a regression spec.
 - **The scaffolded TypeScript application `.eslintrc.js` adds `no-restricted-imports` for
   `@typeix/router/internal`**, matching the packages: global middleware is an internal typeix API.
 
+### 10.1.0 and 10.2.0 — additive performance changes
+
+- **`IResolvedRoute` carries `rule` and `template`.** The resolved route now exposes the matched `IRoute`
+  instance (stable across requests) and the configured route template, e.g. `/users/<id>`. Both are optional.
+- **Security guard cache.** `GuardBuilder#allowsForRoute(routeKey, request, identity)` caches the selected
+  guard rule per route rule, method and pathname, so warm requests evaluate only the winning rule's
+  expression instead of scanning the rule list. `GuardChain` uses it when the route carries a rule and falls
+  back to `allows()` otherwise. With 50 rules the measured lookup drops from 6.51 µs to 0.064 µs.
+- **Route matching index.** The router groups rules by method, indexes plain `RouteRule` templates by their
+  literal-safe leading path segments, checks the HTTP method before running a pattern and uses a single
+  regex execution per candidate (`RouteParser#match`). First-match-wins, inline regex templates, catch-alls,
+  custom async `IRoute` and the full-scan fallback for methodless rules are unchanged. With 401 routes the
+  measured static-route hit drops from 29.92 µs to 0.70 µs and a 404 from 33.73 µs to 1.21 µs.
+- **New public helpers:** `RouteParser#match(path)`, `GuardBuilder#allowsForRoute(...)`, and `ICreatedRoute.path`
+  (the template used to build the route index).
+
+See [Router matching](../packages/router.md#route-index) and [Security rules](security/rules.md) for the
+details and benchmark script (`npm run bench:routing --workspace @typeix/router`).
+
 ## Verification status
 
 - `npm run build` builds 22 projects.
@@ -119,7 +142,7 @@ the corrected behaviour by a regression spec.
 ## Upgrade checklist
 
 1. Upgrade Node to `^26.0.0` and TypeScript to `6.x`.
-2. Update the `@typeix/*` dependencies to `^10.0.0`.
+2. Update the `@typeix/*` dependencies to `^10.2.0`.
 3. If you rely on `isolatedModules`, make sure your re-exports use `export type` and your decorated-signature
    types use `import type`.
 4. If you inject `IncomingMessage` or `@CurrentIdentity()` into a GraphQL resolver, check that the resolver is

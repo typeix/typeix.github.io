@@ -148,10 +148,16 @@ inflate an OpenAPI document to pretend it covers them.
 
 ## Tests
 
+`npm test` runs **9 tests in four suites** under `src/`; `test/app.e2e-spec.ts` is the separate e2e
+entry:
+
 | File | Kind | Covers |
 |---|---|---|
 | `app.controller.spec.ts` | unit | the HTTP handler |
+| `app.controller-socket-io.spec.ts` | unit | the Socket.IO handler: same-event reply, payload logging, handshake |
+| `app.module.spec.ts` | wiring | the root module graph and shared `Logger` |
 | `swagger.spec.ts` | build-time | only `/` is documented |
+| `test/app.e2e-spec.ts` | e2e | `GET /` through the real router |
 
 Connection behaviour is verified against a real listener or a client library, for the same reason
 as in the WebSocket starter: the upgrade path needs a real socket, and `FakeServerApi` keeps its

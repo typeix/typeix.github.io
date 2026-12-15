@@ -299,10 +299,10 @@ the server.
 ## Testing it
 
 ```bash
-npm test          # 12 specs, 2 suites, no network, no Redis
+npm test          # 30 specs, 3 suites, no network, no Redis
 ```
 
-Two suites, and the split is deliberate:
+Three suites, and the split is deliberate:
 
 - **`mini-redis-spec.ts`** runs `MiniRedis` and `RedisCacheStore` against a **real RESP server** built in
   the suite, rather than a mock of the client. A mistake in the encoder or the decoder then shows up as a
@@ -311,6 +311,9 @@ Two suites, and the split is deliberate:
 - **`caching-spec.ts`** boots the application **once** and asserts the behaviour over HTTP, because
   `pipeServer` stores the module injector on the root module class and a second boot throws. Every case
   shares one `Application` and resets the service counters between cases instead of rebuilding the graph.
+- **`modules/cache/late-bound-store-spec.ts`** covers `LateBoundStore` in both states — before a backend is
+  bound every read answers absent and every write is swallowed, after it delegates to the real store — which
+  is the guard that keeps a not-yet-ready cache from turning into a request failure under `failOpen`.
 
 ## Where to go next
 

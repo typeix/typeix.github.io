@@ -13,7 +13,7 @@ one worker per queue and returns a handle for shutdown and health.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^10.0.0`
+- `@typeix/resty` `^10.2.0`
 - Redis for a real queue; the in-memory transport for tests
 
 ## Install

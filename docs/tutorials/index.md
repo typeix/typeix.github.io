@@ -80,7 +80,7 @@ actually registered.
 ```shell
 git clone https://github.com/typeix/resty-starters
 cd resty-starters
-docker compose up -d --wait      # postgres + mongo, already configured
+docker compose up -d --wait      # postgres, mongo, activemq, kafka and redis, already configured
 cd api-typeorm-sql
 npm install
 npm run start                    # or: npm run start:dev
@@ -94,7 +94,7 @@ need, with the credentials already committed in each `src/ormconfig.json`:
 | `postgres` | `postgres:16-alpine` | `postgres` / `admin`, database `typeix` | `api-typeorm-sql`, `graphql-typeorm-sql`, `chat-system` |
 | `mongo` | `mongo:7` | no auth, database `typeix` | `api-typeorm-mongo`, `resty-ai` |
 | `activemq` | `apache/activemq-artemis:2.44.0` | `artemis` / `artemis`, console on 8161 | `chat-system` (STOMP relay on 61613) |
-| `kafka` | `apache/kafka:4.1.0` | none, plain text on 9092 | nothing yet — provisioned ahead of a kafka starter |
+| `kafka` | `apache/kafka:4.1.0` | none, plain text on 9092 | `kafka-resty` (the `orders.created` topic and listener) |
 | `redis` | `redis:7-alpine` | no auth, database 0 | `api-caching` (the `listing` policy) |
 
 ```shell
@@ -105,8 +105,11 @@ docker compose down              # keep volumes
 docker compose down -v           # drop the schema and start clean
 ```
 
-Only five starters talk to a service, and **only one degrades without it**: `api-caching` boots and serves
-on the in-process store when no Redis is listening. The remaining starters need no external service:
+Seven starters talk to a service. Five need one: `api-typeorm-sql` and `graphql-typeorm-sql` (Postgres),
+`api-typeorm-mongo` (Mongo), `chat-system` (Postgres plus ActiveMQ Artemis) and `kafka-resty` (Kafka). Two
+**degrade** without it: `api-caching` boots and serves on the in-process store when no Redis is listening,
+and `resty-ai` treats Mongo as optional, warning and serving every endpoint when no database is up. The
+remaining seven need no external service:
 
 ```shell
 cd resty-starters/ts-graphql && npm install && npm run start
@@ -122,13 +125,15 @@ cd resty-starters/ts-graphql && npm install && npm run start
 | Script | Effect |
 |---|---|
 | `npm run start` | `typeix start`, compiles and runs from source |
-| `npm run start:dev` | `typeix start --watch` |
+| `npm run start:dev` | `typeix start --watch \| npx pino-pretty` |
+| `npm run start:debug` | `typeix start --debug --watch \| npx pino-pretty` |
 | `npm run build` | `typeix build`, emits `dist/` |
 | `npm run start:prod` | `node dist/bootstrap.js` |
-| `npm test` | Jest, unit and in-process integration tests |
-| `npm run test:e2e` | Jest with `test/jest-e2e.json` |
+| `npm test` | Jest, unit and in-process integration tests (`testMatch` under `src/`) |
+| `npm run test:e2e` | Jest with `test/jest-e2e.json` (`.e2e-spec.ts`) |
+| `npm run lint` | ESLint over the starter sources |
 
-The starters pin an exact `@typeix/resty` version (see each `package.json`) and require Node `^26.0.0`; each
+The starters pin `@typeix/*` at `10.2.0` (see each `package.json`) and require Node `^26.0.0`; each
 `tsconfig.json` enables `experimentalDecorators` and `emitDecoratorMetadata`, which every decorator in this
 section depends on.
 
@@ -136,9 +141,9 @@ section depends on.
 
 Two patterns appear throughout, and both are worth copying:
 
-**In-process requests.** `fakeHttpServer` pipes the application with `isMockServer: true` and
-gives you typed helpers, so a test exercises the real router, the real injector and the real
-interceptors without binding a port:
+**In-process HTTP tests.** The simple REST starters use `fakeHttpServer`, which pipes the application
+with `isMockServer: true` and gives typed helpers, so a test exercises the real router, the real
+injector and the real interceptors without binding a port:
 
 ```ts
 const app = await fakeHttpServer(AppModule);
@@ -146,13 +151,16 @@ const response = await app.GET("/");
 expect(response.getStatusCode()).toEqual(200);
 ```
 
+**Real listeners where a socket is required.** Transports need a real server: the GraphQL integration
+tests (`ts-graphql`, and the gRPC, Kafka, STOMP, caching, AI and observe starters) bind port `0` on an
+`http.createServer()` listener and drive it with real HTTP requests or a real protocol client, because
+`pipeGraphQL`, `pipeGrpc`, `pipeKafka`, `pipeStomp` and the WebSocket upgrade path need a listening
+server. The WebSocket/Socket.IO starters check the HTTP surface through `fakeHttpServer` and the socket
+behaviour against a real listener or client. A throwaway port `0` avoids fixed ports in CI.
+
 **Build-time artefacts.** The OpenAPI and GraphQL starters assert the *generated* artefact
 (`SwaggerModule.createDocument(...)`, `GraphQLModule.printSchema(...)`) instead of scraping HTTP
 responses. A schema regression is then caught by a fast unit test with no server and no database.
-
-The GraphQL starters use a real listening server for request tests, because `pipeGraphQL` needs a
-`server.Server` instance and `FakeServerApi` keeps the one it created private. A throwaway listener
-on port `0` avoids fixed ports in CI.
 
 ## Where to start
 

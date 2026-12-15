@@ -26,6 +26,10 @@ interface IResolvedRoute {
   url: URI;
   path: string;
   method: string;
+  /** the registered IRoute instance that matched, stable across requests */
+  rule?: IRoute;
+  /** configured route template, e.g. "/users/<id>" */
+  template?: string;
 }
 ```
 Router API:
@@ -177,7 +181,9 @@ server.listen(4000);
 
 # Matching
 
-`Router#parseRequest` walks the rules registered for the request method and returns the first match.
+Since Typeix 10.2.0 `Router#parseRequest` narrows routes through a per-method **segment-prefix index** and then
+walks the candidates in registration order, returning the first match. The index only narrows the candidate set;
+`RouteParser`'s regex still decides a match.
 
 ```ts
 interface IRoute {
@@ -189,17 +195,32 @@ interface ICreatedRoute {
   rule: IRoute;
   injector: Injector;
   method?: string;   // from the rule config, used for the per-method index
+  path?: string;     // template used to index a plain RouteRule by its literal leading segments
 }
 ```
+
+## Route index
+
+Routes are grouped by HTTP method once, and a segment-prefix trie is built from each plain `RouteRule`'s
+literal-safe leading path segments. A request walks the trie along its pathname, collects the candidates at each
+visited node plus the always-checked list, and merges them back by registration index before running the regexes.
+
+- A segment is indexed only when it is purely literal (`[A-Za-z0-9_-]+`). `<param>`, `<param:regex>`, `*`, a
+  template starting with a parameter and any regex metacharacter such as the dot in `/v1.0/items` stop the prefix
+  and leave the route in the always-checked list at that node, so regex and catch-all behaviour is unchanged.
+- A custom `IRoute`, or a rule added without a config (no method, no template), is always checked.
+- Both the method and route indexes are **skipped entirely** when any rule has no method, which keeps "first match
+  wins" exact instead of risking a skipped rule.
+- `RouteRule#parseRequest` checks the HTTP method before running its pattern and uses a single regex execution
+  per candidate (`RouteParser#match(path)` returns params or `null`), instead of `isValid()` followed by
+  `getParams()` running the same regex twice.
 
 ## Order rules
 
 - **First match wins** inside a method, by registration order. Register more specific paths before catch-alls.
 - **A rule only matches its own method**, so `GET /users` and `POST /users` are independent rules that can share a path.
-- **A rule added after the first request is still visible.** `addRule` invalidates the resolved list and the walk uses
-  the new one.
-- **A custom `IRoute` added without a config has no `method`.** That makes the router fall back to scanning every rule,
-  which keeps "first match wins" exact instead of risking a skipped rule.
+- **A rule added after the first request is still visible.** `addRule` invalidates the resolved list, the method
+  index and the route index, and the walk uses the new one.
 
 ## Why `parseRequest` is async
 
@@ -210,16 +231,20 @@ config service, a feature flag — before answering. A synchronous signature wou
 The cost is contained elsewhere:
 
 - the list of created routes is awaited **once**, not once per rule walked;
-- rules are grouped per HTTP method, so a `GET` never walks `POST` rules.
+- rules are grouped per HTTP method and indexed by literal path prefix, so a warm request walks only the
+  candidates that can match its path.
 
-Measured on Node 26 with the target route registered last (worst case):
+Measured on Node 26 with the target route registered last (worst case), `npm run bench:routing --workspace @typeix/router`:
 
-| rules | 4 methods | all same method |
-|---|---|---|
-| 11 | 1.08 µs | 1.38 µs |
-| 101 | 2.20 µs | 6.18 µs |
-| 401 | 6.59 µs | 31.63 µs |
-| 801 | 16.56 µs | 60.09 µs |
+| Routes | Scenario | Before | After |
+| ---: | --- | ---: | ---: |
+| 51 | static route hit (matched last) | 3.37 µs | 0.61 µs |
+| 51 | parameterized route hit (matched last) | 3.26 µs | 0.74 µs |
+| 201 | static route hit (matched last) | 14.28 µs | 0.60 µs |
+| 201 | 404 unmatched path | 17.51 µs | 1.33 µs |
+| 401 | static route hit (matched last) | 29.92 µs | 0.70 µs |
+| 401 | parameterized route hit (matched last) | 31.08 µs | 0.59 µs |
+| 401 | 404 unmatched path | 33.73 µs | 1.21 µs |
 
-A router where every rule shares one method still pays one promise hop per rule walked; that is the price of the async
-contract.
+Baseline, after and post-change raw results are stored in `bench/` in the router package
+(`route-matching-baseline.json`, `route-matching-after.json`, `route-matching-results.md`).

@@ -191,8 +191,13 @@ npm install && npm run start
 
 ## Tests
 
+`npm test` runs **14 tests in four suites** under `src/`; `test/app.e2e-spec.ts` is the separate e2e
+entry:
+
 | File | Kind | What it proves |
 |---|---|---|
+| `src/modules/data-store/configs/mongo-data-source.service.spec.ts` | unit | the Mongo data source, manager and repository accessors |
+| `src/modules/data-store/services/user.service.spec.ts` | unit | `find` and `save` through the Mongo repository |
 | `src/app.controller.spec.ts` | unit | controller behaviour with a stubbed service |
 | `src/swagger.spec.ts` | build-time | routes and the `User` component, including the `ObjectId` mapping |
 | `test/app.e2e-spec.ts` | in-process | `GET /` through the real router |

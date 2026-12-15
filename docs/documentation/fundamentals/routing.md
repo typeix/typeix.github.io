@@ -9,9 +9,15 @@ description: >-
 
 # Routing
 
-Routing in Typeix is a **first-match walk over regular expressions**, not a radix tree and not a
-segment-by-segment matcher. One `RouteParser` per route compiles the declared path into a single
-anchored regex, and the first rule whose regex matches *and* whose method matches wins.
+Routing in Typeix is a **first-match walk over regular expressions**. One `RouteParser` per route
+compiles the declared path into a single anchored regex, and the first rule whose regex matches *and*
+whose method matches wins.
+
+There is a fast candidate index in front of that walk. Since Typeix 10.2.0 the router groups rules by
+method and builds a segment-prefix trie over their literal-safe leading segments; a request collects the
+candidates along its pathname and merges them back in registration order before running the regexes. The
+index only **narrows** candidates — it never decides a match, so regex templates (`<id:\d+>`, `*`),
+custom `IRoute` implementations and declaration order behave exactly as before.
 
 That is a short enough model to hold in your head, and it is also the source of every surprising
 behaviour in this section. The rules are exact, not approximate — once you know the compile step, you can
@@ -165,7 +171,7 @@ the same shadowing problem as above.
 
 ## Match order: first rule wins
 
-`Router#parseRequest` walks the rules in **declaration order** and returns the first match:
+`Router#parseRequest` walks the candidate rules in **declaration order** and returns the first match:
 
 ```ts
 for (const route of routes) {
@@ -173,6 +179,9 @@ for (const route of routes) {
   if (isObject(result)) { … return result; }
 }
 ```
+
+The candidate list comes from the per-method route index, which preserves declaration order when merging
+buckets — so the rule order below is still the whole story.
 
 There is no specificity scoring. Two controllers that differ only in the order of the same two routes:
 
@@ -205,15 +214,36 @@ identical code in the other order works. Nothing about the paths changed — onl
 **Declare static and constrained routes before the placeholders that could shadow them.** This is not a
 stylistic preference; it is the difference between two working endpoints and one dead one.
 
-### The method index
+### The method and route indexes
 
-The walk is normally narrowed to one verb. Every rule is grouped by method once, and the index is rebuilt
-whenever a rule is added, so a request only walks the rules for its own method — order *within* a method
-is preserved, so the rule above still applies.
+The walk is normally narrowed twice: by verb and by path prefix. Every rule is grouped by method once, and
+a per-method segment-prefix trie is built from each route's literal-safe leading path segments when the
+rule list is resolved. Both are rebuilt whenever a rule is added, so a request only walks the candidates
+under its own method and prefix — order *within* a method is preserved by merging buckets by registration
+index, so the rule above still applies.
 
-The index is **skipped entirely** when any rule has no method, which happens if a custom rule is added
+The trie only narrows the candidates. A template segment is indexed only when it is purely literal
+(`[A-Za-z0-9_-]+`); `<param>`, inline regex (`<id:\d+>`), `*`, a template starting with a parameter and any
+regex metacharacter such as the dot in `/v1.0/items` stop the prefix and keep that route in the
+always-checked list at the node where the safe prefix ends. A custom `IRoute`, or a rule added without a
+config (no method, no template), is always checked too. The regex still makes the final decision.
+
+Both indexes are **skipped entirely** when any rule has no method, which happens if a custom rule is added
 without a config. In that case the router scans the full list, keeping "first rule wins" exact rather than
 risking a skipped rule.
+
+`RouteRule#parseRequest` also checks the method before running its pattern and uses a single regex
+execution per candidate: `RouteParser#match(path)` returns the params or `null`, instead of `isValid()`
+followed by `getParams()` running the same regex twice.
+
+The measurable effect (Node 26, target route registered last, `npm run bench:routing --workspace @typeix/router`):
+
+| Routes | Scenario | Before | After |
+| ---: | --- | ---: | ---: |
+| 51 | static route hit | 3.37 µs | 0.61 µs |
+| 201 | static route hit | 14.28 µs | 0.60 µs |
+| 401 | static route hit | 29.92 µs | 0.70 µs |
+| 401 | 404 unmatched path | 33.73 µs | 1.21 µs |
 
 A rule matches only its own method, so `/users` for `GET` and `POST` are two rules, and a `DELETE` to a
 `GET` path is a **404 from the walk**, not a 405.
@@ -294,9 +324,9 @@ class HealthController {
 }
 ```
 
-When no error rule matches, the walk throws its own "no route found" 404 and the client gets the
-**original** error message with that 404 — `response.statusCode = e.getCode()` runs on the second failure
-too, so the status you declared on the first one is gone.
+When no error rule matches, the fallback writes the **original** error message and status: the failed
+error-route lookup no longer overwrites the status the first pass set — a `RouterError` keeps its own
+code and any other thrown error answers **500** (since Typeix 10.0.0).
 
 ### A reused placeholder name kills the handler
 
@@ -334,7 +364,7 @@ slash-crossing included.
 |---|---|---|---|
 | handler throws, plain `Error` | yes | `200` | the handler's return |
 | no route for the URL | yes | `404` | the handler's return |
-| handler throws, plain `Error` | no | `200` | the original error |
+| handler throws, plain `Error` | no | `500` | the original error |
 | no route for the URL | no | `404` | the original error |
 | handler throws | yes, but a **name collision** | `200` | the original error |
 
@@ -368,10 +398,11 @@ import {RouteParser} from "@typeix/router";
 const parser = new RouteParser("/users/<id:([\\w-]+)>");
 parser.isValid("/users/42");        // true
 parser.getParams("/users/42");      // {id: "42"}
+parser.match("/users/42");          // {id: "42"} — one regex run, null on a miss
 ```
 
-`isValid` and `getParams` are public; the compiled regex is not. Reach for this before adding a fourth
-route to a controller that already has three.
+`isValid`, `getParams` and `match` are public; the compiled regex is not. Reach for this before adding a
+fourth route to a controller that already has three.
 
 ## Where to go next
 

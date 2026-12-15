@@ -42,7 +42,11 @@ below it, so every one can be used on its own.
 
 That is twenty-two packages: twenty runtime libraries and two tooling packages. Six of them — `utils`, `metadata`,
 `di`, `modules`, `router`, `logger` — have no dependency on the web framework and are useful in any TypeScript
-project; `resty` is the framework, and the remaining twelve extend it with another transport or another concern.
+project; `resty` is the framework, and the remaining thirteen extend it with another transport or another concern.
+
+The monorepo also contains `@typeix/testing` (`packages/testing`), a **private, unpublished** workspace package
+holding the cross-package verification suite — 23 suites and 134 specs plus stress, memory and benchmark scripts.
+It is not an installable package and contributes no coverage output; see [Testing](documentation/testing/index.md).
 
 `resty-caching` is the one addon that does **not** depend on `resty`. Its decorators are dependency injection
 method interceptors, which see the arguments and the result of a method rather than a request, so it sits beside

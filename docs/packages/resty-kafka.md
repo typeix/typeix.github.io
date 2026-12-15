@@ -21,7 +21,7 @@ reason about, and a dead-letter topic for records that cannot be handled.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^10.0.0`
+- `@typeix/resty` `^10.2.0`
 
 ## Install
 

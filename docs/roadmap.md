@@ -20,7 +20,24 @@ what is not built yet. Everything listed as planned is a real gap, not a teaser;
 
 ## Latest release
 
-**10.0.0** is the current release and focuses on runtime verification and hardening. The monorepo now
+**10.2.0** is the current release and keeps the 10.x line on performance and hardening. The 10.1.0 and
+10.2.0 changes are additive and require no application changes:
+
+- **Route matching index (10.2.0).** The router groups rules by method and builds a segment-prefix trie
+  from each plain `RouteRule`'s literal-safe leading path segments, merges candidates back in registration
+  order, checks the HTTP method before running a pattern and uses one `RouteParser#match()` regex run per
+  candidate. First-match-wins, inline regex templates, catch-alls, custom async `IRoute` and the full-scan
+  fallback for methodless rules are unchanged. Measured on Node 26 with the target route registered last:
+  51 routes 3.37 µs → 0.61 µs, 201 routes 14.28 µs → 0.60 µs, 401 routes 29.92 µs → 0.70 µs; a 404 over
+  401 routes 33.73 µs → 1.21 µs. See [Router matching](packages/router.md#route-index) and
+  `npm run bench:routing --workspace @typeix/router`.
+- **Guard rule cache (10.1.0).** `IResolvedRoute` exposes the matched `rule` and `template`, and the
+  security guard chain caches the selected guard rule per route rule, method and pathname
+  (`GuardBuilder#allowsForRoute`), so warm requests evaluate only the winning rule instead of scanning the
+  rule list. Measured with 50 rules: guard lookup 6.51 µs → 0.064 µs (~100x). `GuardBuilder#allows()` keeps
+  the linear first-match walk.
+
+**10.0.0** focused on runtime verification and hardening. The monorepo now
 ships a private, unpublished verification suite in `packages/testing`: **23 suites and 134 specs**
 covering every `resty-*` package plus DI, modules, metadata, router, utils and logger. Every runtime
 test boots a real server or listener and drives it with real clients, every concurrency scenario
@@ -37,7 +54,7 @@ The verification work pinned and fixed nine framework defects: module provider/i
 
 The release also builds with TypeScript 6 strict settings and `isolatedModules` on Node 26, with
 type-only exports and imports split accordingly across the monorepo. See
-[Upgrading to 10.0.0](documentation/upgrading-to-10.md) for the full behaviour-change list and checklist.
+[Upgrading to Typeix 10](documentation/upgrading-to-10.md) for the full behaviour-change list and checklist.
 
 **9.8.0** added two packages, a telemetry system and several framework increments.
 
@@ -120,6 +137,8 @@ diagnostics that turn an unknown model into an error. [AI usage](documentation/a
 
 * [`@typeix/testing`](documentation/testing/index.md) — private, unpublished verification package: 23 suites, 134 specs,
   stress, memory and benchmark scripts (10.0.0)
+* [`@typeix/router`](packages/router.md) — http/https/http2 routing, per-method segment-prefix route index and
+  single-regex candidate matching (10.2.0), `IResolvedRoute.rule` / `template` (10.1.0)
 * [`@typeix/resty`](packages/resty.md) — async bootstrap, request scoped controllers and interceptors, HTTP, HTTPS and
   HTTP/2
 * [`@typeix/resty-graphql`](packages/resty-graphql.md) — code-first schema, query depth and field limits, error

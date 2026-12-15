@@ -13,7 +13,7 @@ while the module graph is built, and the decorators resolve it from there.
 ## Requirements
 
 - Node.js `^26.0.0`
-- `@typeix/resty` `^10.0.0`
+- `@typeix/resty` `^10.2.0`
 - a store: in-process to start, Redis when you have one
 
 ## Install

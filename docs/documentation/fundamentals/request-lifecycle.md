@@ -34,9 +34,10 @@ request
 
 ## 1. Matching
 
-The router walks the rules registered for the request method and returns the **first** match. `<param>` captures are
-extracted into `route.params`; a `RegExp` segment matches anything it can capture. A rule only matches its own method,
-so `GET /users` and `POST /users` are independent.
+The router narrows the rules for the request method through the segment-prefix route index, walks the candidates in
+registration order and returns the **first** match. `<param>` captures are extracted into `route.params`; a
+`RegExp` segment matches anything it can capture. A rule only matches its own method, so `GET /users` and
+`POST /users` are independent.
 
 If nothing matches, the router throws `RouterError` with status `404`. It does not invent an empty response — the throw
 is what hands control to the error path.

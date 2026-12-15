@@ -282,8 +282,14 @@ expect(Object.keys(user.properties)).toEqual(["id", "firstName", "lastName", "ag
 
 ## Tests
 
+`npm test` runs **27 tests in five suites** under `src/`; `test/app.e2e-spec.ts` is the separate e2e
+entry:
+
 | File | Kind | What it proves |
 |---|---|---|
+| `src/modules/data-store/configs/pgdatasource.config.spec.ts` | unit | `getDataSource`, `getEntityManager`, `getRepository` |
+| `src/modules/data-store/configs/pgdatasource.logger.config.spec.ts` | unit | logger routing and `Query:` prefix |
+| `src/modules/data-store/services/user.service.spec.ts` | unit | `find` and `save` through the data source |
 | `src/app.controller.spec.ts` | unit | the controller returns what it should, service stubbed |
 | `src/swagger.spec.ts` | build-time | the OpenAPI document still contains the routes and the `User` schema |
 | `test/app.e2e-spec.ts` | in-process | a real request through router and injector returns `Hello World!` |
