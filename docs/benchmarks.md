@@ -5,14 +5,14 @@ hide:
   - navigation
   - toc
 description: >-
-  Typeix benchmark results against Express, Fastify and NestJS on Node 26, plus the exact source code each framework ran.
+  Typeix benchmark results against Express, Fastify, Hono and NestJS on Node 26, plus the exact source code each framework ran.
 ---
 
 # Benchmarks
 
 I am not a fan of micro benchmarks, because real applications can be optimised on many layers. The plain
-implementations below answer `GET /` returning `{"hello":"world"}`, while the five secured variants (with `security`
-or `passport-jwt`, with or without `/swagger`) cycle through all 14 operations across 8 routes with guards, request
+implementations below answer `GET /` returning `{"hello":"world"}`, while the seven secured variants (with `security`,
+`jwt` or `passport-jwt`, with or without `/swagger`) cycle through all 14 operations across 8 routes with guards, request
 bodies and annotations, so their numbers include that extra setup and guard overhead on every route. The numbers
 describe routing, security checking and serialization overhead, not the cost of your database, your templates or your
 business logic. Use them as an upper bound on framework overhead and as a starting point, then measure your own
@@ -34,17 +34,20 @@ All implementations are **clustered across the available CPUs**, so throughput i
 
 |                          | Version     | Router | Requests/s | Latency | Throughput/MB |
 | :--                      | :--         | :--:   | --:        | --:     | --:           |
-| `@typeix/router`                                  | ^10.2.0     | ✓      | 315680 (310400–315885) | 2.59 (2.54–2.63) | 44.20 (43.46–44.22) |
-| `@typeix/resty`                                   | ^10.2.0     | ✓      | 315002 (309088–316339) | 2.54 (2.54–2.64) | 44.10 (43.28–44.29) |
-| `express`                                         | ^5.3.0      | ✓      | 298477 (292904–319430) | 2.87 (2.50–3.04) | 55.81 (54.77–59.73) |
-| `@nestjs/platform-fastify`                        | ^12.7.0     | ✓      | 294022 (292838–294246) | 2.82 (2.81–2.83) | 55.28 (55.05–55.32) |
-| `fastify`                                         | ^5.12.9     | ✓      | 281355 (279691–283738) | 3.19 (3.15–3.20) | 52.90 (52.58–53.34) |
-| `@typeix/resty` + security                        | ^10.2.0     | ✓      | 228035 (227514–232963) | 3.90 (3.81–3.91) | 33.75 (33.67–34.48) |
-| `@typeix/resty` + security/swagger                | ^10.2.0     | ✓      | 220726 (220646–223853) | 4.04 (3.98–4.05) | 32.67 (32.65–33.13) |
-| `@nestjs/platform-express`                        | ^12.7.0     | ✓      | 195325 (194726–198512) | 4.62 (4.55–4.65) | 49.23 (49.07–50.03) |
-| `@nestjs/platform-fastify` + passport-jwt         | ^12.7.0     | ✓      | 110142 (108283–110979) | 8.59 (8.52–8.74) | 21.71 (21.34–21.87) |
-| `@nestjs/platform-express` + passport-jwt         | ^12.7.0     | ✓      | 85573 (85312–86094)    | 11.19 (11.12–11.22) | 22.33 (22.27–22.47) |
-| `@nestjs/platform-express` + passport-jwt/swagger | ^12.7.0     | ✓      | 85086 (85067–86310)    | 11.25 (11.09–11.26) | 22.21 (22.20–22.53) |
+| `@typeix/router`                                  | ^10.2.0     | ✓      | 352787 (334630–358598) | 2.17 (2.16–2.34) | 49.39 (46.85–50.20) |
+| `@typeix/resty`                                   | ^10.2.0     | ✓      | 346426 (338509–354458) | 2.21 (2.19–2.25) | 48.50 (47.39–49.62) |
+| `express`                                         | ^5.3.0      | ✓      | 310579 (288998–316966) | 2.67 (2.51–3.08) | 58.08 (54.05–59.28) |
+| `@nestjs/platform-fastify`                        | ^12.7.0     | ✓      | 298650 (295059–304032) | 2.78 (2.71–2.82) | 56.14 (55.47–57.16) |
+| `hono`                                            | ^5.0.3      | ✓      | 298022 (285666–302176) | 2.94 (2.82–3.18) | 51.26 (49.14–51.97) |
+| `fastify`                                         | ^5.12.9     | ✓      | 288346 (283085–291797) | 3.16 (3.15–3.17) | 54.20 (53.22–54.85) |
+| `@nestjs/platform-express`                        | ^12.7.0     | ✓      | 197082 (191658–197594) | 4.57 (4.56–4.72) | 49.66 (48.30–49.79) |
+| `@typeix/resty` + security/swagger                | ^10.2.0     | ✓      | 172083 (165898–175658) | 5.32 (5.22–5.54) | 25.47 (24.55–26.00) |
+| `@typeix/resty` + security                        | ^10.2.0     | ✓      | 170733 (167438–176211) | 5.37 (5.21–5.48) | 25.27 (24.78–26.08) |
+| `@nestjs/platform-fastify` + passport-jwt         | ^12.7.0     | ✓      | 110414 (107186–111456) | 8.57 (8.47–8.84) | 21.76 (21.12–21.96) |
+| `hono` + jwt                                      | ^5.0.3      | ✓      | 87155 (86538–88150)    | 10.98 (10.85–11.06) | 15.69 (15.58–15.87) |
+| `@nestjs/platform-express` + passport-jwt         | ^12.7.0     | ✓      | 86026 (86024–86072)    | 11.12 (11.12–11.13) | 22.45 (22.45–22.47) |
+| `@nestjs/platform-express` + passport-jwt/swagger | ^12.7.0     | ✓      | 85437 (85131–87643)    | 11.22 (10.91–11.23) | 22.30 (22.22–22.88) |
+| `hono` + jwt/swagger                              | ^5.0.3      | ✓      | 80920 (80342–82856)    | 11.86 (11.57–11.95) | 14.57 (14.46–14.91) |
 
 :fontawesome-brands-github: Source, harness and raw results: [typeix/benchmarks](https://github.com/typeix/benchmarks).
 Each row comes from the matching file in `results/`; the first column is the module the harness forked.
@@ -53,11 +56,11 @@ Each row comes from the matching file in `results/`; the first column is the mod
 
 The measured workload is deliberately trivial: one route, one small JSON object, no templating, no I/O. That isolates
 the framework's own cost — route matching, dependency resolution, serialization — and keeps the comparison
-like-for-like across eleven very different designs. The five secured variants cycle through all 14 operations across 8
+like-for-like across fourteen very different designs. The seven secured variants cycle through all 14 operations across 8
 routes on every request mix, with security guards and optional Swagger annotations, measuring the cost of carrying
 those layers.
 
-Every implementation is wrapped in the same cluster helper, so all eleven use every CPU in the container:
+Every implementation is wrapped in the same cluster helper, so all fourteen use every CPU in the container:
 
 ```ts title="src/cluster.ts"
 import {availableParallelism} from "node:os";
@@ -143,7 +146,7 @@ const start = async (opts, list) => {
 module.exports = start
 ```
 
-The full run is eleven implementations × (1 warm-up + 3 measured) rounds × 40 s, in a container pinned to the benchmark hardware:
+The full run is fourteen implementations × (1 warm-up + 3 measured) rounds × 40 s, in a container pinned to the benchmark hardware:
 
 ```docker title="Dockerfile"
 FROM node:26
@@ -287,6 +290,23 @@ variants exercise their guarded routes.
     });
     ```
 
+=== "Hono"
+
+    ```ts title="src/hono.ts"
+    import {Hono} from "hono";
+    import {serve} from "@hono/node-server";
+    import {clusterNode} from "./cluster";
+
+    clusterNode(() => {
+      const app = new Hono();
+      app.get("/", c => c.json({hello: "world"}));
+      serve({
+        fetch: app.fetch,
+        port: 3000
+      });
+    });
+    ```
+
 === "Nest + Fastify"
 
     ```ts title="src/nestjs-fastify.ts"
@@ -363,7 +383,7 @@ variants exercise their guarded routes.
       SwaggerConfiguration, pipeSwagger
     } from "@typeix/resty-swagger";
     import {
-      CurrentIdentity, DefaultAuthenticator, Guard, Identity, SecurityConfiguration, TokenChecker, identityOf
+      CurrentIdentity, DefaultAuthenticator, Guard, Identity, JwtTokenChecker, JwtVerifier, SecurityConfiguration
     } from "@typeix/resty-security";
     import {clusterNode} from "./cluster";
 
@@ -547,16 +567,12 @@ variants exercise their guarded routes.
       }
     }
 
-    const API_TOKEN = process.env.API_TOKEN ?? "benchmark-api-token";
+    const JWT_SECRET = process.env.JWT_SECRET ?? "benchmark-jwt-secret";
 
     const authenticator = {
       provide: DefaultAuthenticator,
       useFactory: () => new DefaultAuthenticator()
-        .add(new TokenChecker(token =>
-          token === API_TOKEN
-            ? identityOf({name: "bench", grants: ["ROLE_USER", "users:read", "users:write"]})
-            : null
-        ))
+        .add(new JwtTokenChecker(new JwtVerifier({algorithms: ["HS256"], secret: JWT_SECRET})))
     };
 
     // DEFINE MODULE
@@ -618,7 +634,7 @@ variants exercise their guarded routes.
       pipeServer, Controller, GET, POST, PUT, PATCH, DELETE, Body, PathParam, RootModule, Logger, Router
     } from "@typeix/resty";
     import {
-      CurrentIdentity, DefaultAuthenticator, Guard, Identity, SecurityConfiguration, TokenChecker, identityOf
+      CurrentIdentity, DefaultAuthenticator, Guard, Identity, JwtTokenChecker, JwtVerifier, SecurityConfiguration
     } from "@typeix/resty-security";
     import {clusterNode} from "./cluster";
 
@@ -736,16 +752,12 @@ variants exercise their guarded routes.
       }
     }
 
-    const API_TOKEN = process.env.API_TOKEN ?? "benchmark-api-token";
+    const JWT_SECRET = process.env.JWT_SECRET ?? "benchmark-jwt-secret";
 
     const authenticator = {
       provide: DefaultAuthenticator,
       useFactory: () => new DefaultAuthenticator()
-        .add(new TokenChecker(token =>
-          token === API_TOKEN
-            ? identityOf({name: "bench", grants: ["ROLE_USER", "users:read", "users:write"]})
-            : null
-        ))
+        .add(new JwtTokenChecker(new JwtVerifier({algorithms: ["HS256"], secret: JWT_SECRET})))
     };
 
     // DEFINE MODULE
@@ -1453,22 +1465,419 @@ variants exercise their guarded routes.
     ```
 
 
+=== "Hono + jwt"
+
+    ```ts title="src/hono-security.ts"
+    import {Hono, type MiddlewareHandler} from "hono";
+    import {jwt} from "hono/jwt";
+    import {serve} from "@hono/node-server";
+    import {clusterNode} from "./cluster";
+
+    const JWT_SECRET = process.env.JWT_SECRET ?? "benchmark-jwt-secret";
+
+    const authenticate = jwt({secret: JWT_SECRET, alg: "HS256"});
+
+    const requireGrant = (grant: string): MiddlewareHandler => async (c, next) => {
+      const payload = c.get("jwtPayload") as {grants?: Array<string>} | undefined;
+      const grants = payload?.grants ?? [];
+      if (!grants.includes(grant)) {
+        return c.json({message: "Forbidden"}, 403);
+      }
+      await next();
+    };
+
+    const userGrant = requireGrant("ROLE_USER");
+
+    interface CreateUserDto {
+      name?: string;
+    }
+
+    interface ProductDto {
+      id?: string;
+      name?: string;
+    }
+
+    interface OrderDto {
+      id?: string;
+      userId?: string;
+    }
+
+    clusterNode(() => {
+      const app = new Hono();
+
+      app.get("/", c => c.json({hello: "world"}));
+      app.get("/health", c => c.json({status: "ok"}));
+
+      app.get("/users", authenticate, userGrant, c => c.json([{id: "u-1", name: "Ada"}]));
+      app.post("/users", authenticate, userGrant, async c => {
+        const user = await c.req.json().catch(() => undefined) as CreateUserDto | undefined;
+        return c.json({id: "u-1", name: user?.name ?? "Ada"});
+      });
+      app.get("/users/:id", authenticate, userGrant, c => c.json({id: c.req.param("id"), name: "Ada"}));
+      app.put("/users/:id", authenticate, userGrant, async c => {
+        const user = await c.req.json().catch(() => undefined) as CreateUserDto | undefined;
+        return c.json({id: c.req.param("id"), name: user?.name ?? "Ada"});
+      });
+      app.patch("/users/:id", authenticate, userGrant, async c => {
+        const user = await c.req.json().catch(() => undefined) as CreateUserDto | undefined;
+        return c.json({id: c.req.param("id"), name: user?.name ?? "Ada"});
+      });
+      app.delete("/users/:id", authenticate, userGrant, c => c.json({id: c.req.param("id"), deleted: true}));
+
+      app.get("/me", authenticate, c => {
+        const payload = c.get("jwtPayload") as {sub?: string} | undefined;
+        return c.json({name: payload?.sub ?? "bench"});
+      });
+
+      app.get("/products", authenticate, c => c.json([{id: "p-1", name: "Keyboard"}]));
+      app.get("/products/:id", authenticate, c => c.json({id: c.req.param("id"), name: "Keyboard"}));
+      app.post("/products", authenticate, async c => {
+        const product = await c.req.json().catch(() => undefined) as ProductDto | undefined;
+        return c.json(product ?? {id: "p-1", name: "Keyboard"});
+      });
+
+      app.get("/orders", authenticate, c => c.json([{id: "o-1", userId: "u-1"}]));
+      app.post("/orders", authenticate, async c => {
+        const order = await c.req.json().catch(() => undefined) as OrderDto | undefined;
+        return c.json(order ?? {id: "o-1", userId: "u-1"});
+      });
+
+      serve({
+        fetch: app.fetch,
+        port: 3000
+      });
+    });
+    ```
+
+=== "Hono + jwt/swagger"
+
+    ```ts title="src/hono-secured.ts"
+    import {OpenAPIHono, createRoute, z} from "@hono/zod-openapi";
+    import {swaggerUI} from "@hono/swagger-ui";
+    import {jwt} from "hono/jwt";
+    import type {MiddlewareHandler} from "hono";
+    import {serve} from "@hono/node-server";
+    import {clusterNode} from "./cluster";
+
+    const JWT_SECRET = process.env.JWT_SECRET ?? "benchmark-jwt-secret";
+
+    const authenticate = jwt({secret: JWT_SECRET, alg: "HS256"});
+
+    const requireGrant = (grant: string): MiddlewareHandler => async (c, next) => {
+      const payload = c.get("jwtPayload") as {grants?: Array<string>} | undefined;
+      const grants = payload?.grants ?? [];
+      if (!grants.includes(grant)) {
+        return c.json({message: "Forbidden"}, 403);
+      }
+      await next();
+    };
+
+    const userGrant = requireGrant("ROLE_USER");
+
+    const UserSchema = z.object({
+      id: z.string().openapi({example: "u-1"}),
+      name: z.string().openapi({example: "Ada"})
+    }).openapi("User");
+
+    const CreateUserSchema = z.object({
+      name: z.string().openapi({example: "Ada"})
+    }).openapi("CreateUser");
+
+    const ProductSchema = z.object({
+      id: z.string().openapi({example: "p-1"}),
+      name: z.string().openapi({example: "Keyboard"})
+    }).openapi("Product");
+
+    const OrderSchema = z.object({
+      id: z.string().openapi({example: "o-1"}),
+      userId: z.string().openapi({example: "u-1"})
+    }).openapi("Order");
+
+    const IdParamSchema = z.object({
+      id: z.string().openapi({param: {name: "id", in: "path"}, example: "u-1"})
+    });
+
+    const ProductIdParamSchema = z.object({
+      id: z.string().openapi({param: {name: "id", in: "path"}, example: "p-1"})
+    });
+
+    const jsonContent = <T extends z.ZodTypeAny>(schema: T) => ({
+      content: {"application/json": {schema}}
+    });
+
+    const jsonArrayContent = <T extends z.ZodTypeAny>(schema: T) => ({
+      content: {"application/json": {schema: z.array(schema)}}
+    });
+
+    clusterNode(() => {
+      const app = new OpenAPIHono();
+      app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT"
+      });
+
+      app.openapi(createRoute({
+        method: "get",
+        path: "/",
+        tags: ["root"],
+        summary: "Hello world",
+        responses: {
+          200: {
+            description: "Hello payload",
+            content: {"application/json": {schema: z.object({hello: z.string()})}}
+          }
+        }
+      }), c => c.json({hello: "world"}, 200));
+
+      app.openapi(createRoute({
+        method: "get",
+        path: "/health",
+        tags: ["health"],
+        summary: "Health check",
+        responses: {
+          200: {
+            description: "Service is healthy",
+            content: {"application/json": {schema: z.object({status: z.string()})}}
+          }
+        }
+      }), c => c.json({status: "ok"}, 200));
+
+      app.openapi(createRoute({
+        method: "get",
+        path: "/users",
+        tags: ["users"],
+        summary: "List users",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate, userGrant],
+        responses: {
+          200: {description: "Users", ...jsonArrayContent(UserSchema)}
+        }
+      }), c => c.json([{id: "u-1", name: "Ada"}], 200));
+
+      app.openapi(createRoute({
+        method: "post",
+        path: "/users",
+        tags: ["users"],
+        summary: "Create a user",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate, userGrant],
+        request: {
+          body: {
+            required: false,
+            content: {"application/json": {schema: CreateUserSchema}}
+          }
+        },
+        responses: {
+          200: {description: "Created user", ...jsonContent(UserSchema)}
+        }
+      }), async c => {
+        const user = await c.req.json().catch(() => undefined) as {name?: string} | undefined;
+        return c.json({id: "u-1", name: user?.name ?? "Ada"}, 200);
+      });
+
+      app.openapi(createRoute({
+        method: "get",
+        path: "/users/{id}",
+        tags: ["users"],
+        summary: "Get a user",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate, userGrant],
+        request: {params: IdParamSchema},
+        responses: {
+          200: {description: "User", ...jsonContent(UserSchema)},
+          404: {description: "User not found"}
+        }
+      }), c => c.json({id: c.req.param("id"), name: "Ada"}, 200));
+
+      app.openapi(createRoute({
+        method: "put",
+        path: "/users/{id}",
+        tags: ["users"],
+        summary: "Replace a user",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate, userGrant],
+        request: {
+          params: IdParamSchema,
+          body: {
+            required: false,
+            content: {"application/json": {schema: CreateUserSchema}}
+          }
+        },
+        responses: {
+          200: {description: "User", ...jsonContent(UserSchema)}
+        }
+      }), async c => {
+        const user = await c.req.json().catch(() => undefined) as {name?: string} | undefined;
+        return c.json({id: c.req.param("id"), name: user?.name ?? "Ada"}, 200);
+      });
+
+      app.openapi(createRoute({
+        method: "patch",
+        path: "/users/{id}",
+        tags: ["users"],
+        summary: "Patch a user",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate, userGrant],
+        request: {
+          params: IdParamSchema,
+          body: {
+            required: false,
+            content: {"application/json": {schema: CreateUserSchema}}
+          }
+        },
+        responses: {
+          200: {description: "User", ...jsonContent(UserSchema)}
+        }
+      }), async c => {
+        const user = await c.req.json().catch(() => undefined) as {name?: string} | undefined;
+        return c.json({id: c.req.param("id"), name: user?.name ?? "Ada"}, 200);
+      });
+
+      app.openapi(createRoute({
+        method: "delete",
+        path: "/users/{id}",
+        tags: ["users"],
+        summary: "Delete a user",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate, userGrant],
+        request: {params: IdParamSchema},
+        responses: {
+          200: {
+            description: "User deleted",
+            content: {"application/json": {schema: z.object({id: z.string(), deleted: z.boolean()})}}
+          }
+        }
+      }), c => c.json({id: c.req.param("id"), deleted: true}, 200));
+
+      app.openapi(createRoute({
+        method: "get",
+        path: "/me",
+        tags: ["me"],
+        summary: "Current identity",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate],
+        responses: {
+          200: {
+            description: "Current identity name",
+            content: {"application/json": {schema: z.object({name: z.string()})}}
+          }
+        }
+      }), c => {
+        const payload = c.get("jwtPayload") as {sub?: string} | undefined;
+        return c.json({name: payload?.sub ?? "bench"}, 200);
+      });
+
+      app.openapi(createRoute({
+        method: "get",
+        path: "/products",
+        tags: ["products"],
+        summary: "List products",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate],
+        responses: {
+          200: {description: "Products", ...jsonArrayContent(ProductSchema)}
+        }
+      }), c => c.json([{id: "p-1", name: "Keyboard"}], 200));
+
+      app.openapi(createRoute({
+        method: "get",
+        path: "/products/{id}",
+        tags: ["products"],
+        summary: "Get a product",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate],
+        request: {params: ProductIdParamSchema},
+        responses: {
+          200: {description: "Product", ...jsonContent(ProductSchema)}
+        }
+      }), c => c.json({id: c.req.param("id"), name: "Keyboard"}, 200));
+
+      app.openapi(createRoute({
+        method: "post",
+        path: "/products",
+        tags: ["products"],
+        summary: "Create a product",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate],
+        request: {
+          body: {
+            required: false,
+            content: {"application/json": {schema: ProductSchema}}
+          }
+        },
+        responses: {
+          200: {description: "Product", ...jsonContent(ProductSchema)}
+        }
+      }), async c => {
+        const product = await c.req.json().catch(() => undefined) as {id?: string; name?: string} | undefined;
+        return c.json({id: product?.id ?? "p-1", name: product?.name ?? "Keyboard"}, 200);
+      });
+
+      app.openapi(createRoute({
+        method: "get",
+        path: "/orders",
+        tags: ["orders"],
+        summary: "List orders",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate],
+        responses: {
+          200: {description: "Orders", ...jsonArrayContent(OrderSchema)}
+        }
+      }), c => c.json([{id: "o-1", userId: "u-1"}], 200));
+
+      app.openapi(createRoute({
+        method: "post",
+        path: "/orders",
+        tags: ["orders"],
+        summary: "Create an order",
+        security: [{bearerAuth: []}],
+        middleware: [authenticate],
+        request: {
+          body: {
+            required: false,
+            content: {"application/json": {schema: OrderSchema}}
+          }
+        },
+        responses: {
+          200: {description: "Order", ...jsonContent(OrderSchema)}
+        }
+      }), async c => {
+        const order = await c.req.json().catch(() => undefined) as {id?: string; userId?: string} | undefined;
+        return c.json({id: order?.id ?? "o-1", userId: order?.userId ?? "u-1"}, 200);
+      });
+
+      app.doc("/doc", {
+        openapi: "3.0.0",
+        info: {title: "Hono benchmark API", version: "1.0.0"}
+      });
+      app.get("/docs", swaggerUI({url: "/doc"}));
+
+      serve({
+        fetch: app.fetch,
+        port: 3000
+      });
+    });
+    ```
+
+
 ## Reading the numbers honestly
 
 - **Express and NestJS report higher throughput/MB with fewer requests.** Their responses carry more headers, so the
   same request count moves more bytes. Bytes per second is not a quality signal; requests per second and latency are.
-- **The single-route spread is modest.** Among the plain implementations, the range is roughly 316k vs 195k requests/s
-  — about 1.6×. At this level, framework choice is rarely what limits an application; your database calls and payload
+- **The single-route spread is modest.** Among the plain implementations, the range is roughly 353k vs 197k requests/s
+  — about 1.8×. At this level, framework choice is rarely what limits an application; your database calls and payload
   sizes are.
 - **Clustering flattens differences.** With four workers per container, per-request CPU cost is divided by four, so
   absolute numbers are container-shaped. Compare ratios, not absolute request counts.
 - **`@typeix/router` and `@typeix/resty` are not rivals.** Resty is the full framework built on the same router; both
-  are near the top of the plain rows here — router at about 316k against resty's 315k, and resty's security-only
-  variant lands at about 228k with 14 routes and guards versus 221k with Swagger.
+  are near the top of the plain rows here — router at about 353k against resty's 346k, and resty's secured variants
+  land at about 172k with Swagger and 171k without, both with 14 routes and guards.
 - **The secured rows measure a different workload.** They cycle through all 14 operations across 8 routes, including
-  guarded POST/PUT/PATCH/DELETE requests and token or JWT verification, so NestJS Express falls from about 195k on
-  `GET /` to 86k without Swagger and 85k with it, while Typeix resty falls from about 315k to 228k (security) and
-  221k (security/swagger). Compare the secured rows with each other rather than with the single-route rows.
+  guarded POST/PUT/PATCH/DELETE requests and JWT verification, so NestJS Express falls from about 197k on
+  `GET /` to 86k without Swagger and 85k with it, hono from about 298k to 87k (jwt) and 81k (jwt/swagger), while
+  Typeix resty falls from about 346k to 171k (security) and 172k (security/swagger). Compare the secured rows with
+  each other rather than with the single-route rows.
 - **Numbers drift between runs.** The whole table moves up or down together as container and host load changes;
   compare rows within one run, not against previous runs. Each cell reports the median of three measured rounds with
   the min–max range in parentheses, so a wide range means the host was noisy during that implementation's run.
