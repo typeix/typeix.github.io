@@ -153,6 +153,14 @@
     padding-top: 1.5rem;
 }
 
+/* A page whose first body element is an H2 has no prose between the header
+   rule and the heading rule; keep the heading from drawing a second bar. */
+.tx-doc-head + .tx-doc-body > h2:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
 .md-content__inner h3 {
     margin-top: 2rem;
     font-size: 1rem;

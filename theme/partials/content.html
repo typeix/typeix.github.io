@@ -45,6 +45,7 @@
     <p class="tx-doc-lede">{{ page.meta.description }}</p>
   {% endif %}
 
+  {% if not (page.meta and page.meta.meta == false) %}
   <div class="tx-doc-meta">
     {% if page.meta and page.meta.date %}
     <span class="tx-doc-meta__item">
@@ -61,6 +62,7 @@
       Source
     </a>
   </div>
+  {% endif %}
 </div>
 
 <div class="tx-doc-body">
