@@ -57,8 +57,17 @@
  */
 
 .md-banner .md-banner__inner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
     font-size: 0.7rem;
     line-height: 1.6;
+}
+
+.md-banner .md-banner__inner > a {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .md-banner .md-banner__inner a,
@@ -86,6 +95,33 @@
 @media screen and (max-width: 44.9844em) {
     .md-banner .md-banner__inner {
         line-height: 1.45;
+    }
+}
+
+/* ---------- banner byline ----------
+ *
+ * The "Made with ❤️ in 🇨🇭" byline sits at the top-right of the announcement
+ * banner, not in the navigation panel or the repository link block.
+ */
+
+.tx-banner-made {
+    flex: 0 0 auto;
+    padding-top: 0.14rem;
+    font-size: 0.68rem;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0.85;
+}
+
+.tx-banner-flag {
+    font-size: 0.95rem;
+    line-height: 1;
+    vertical-align: -0.08em;
+}
+
+@media screen and (max-width: 60em) {
+    .tx-banner-made {
+        display: none;
     }
 }
 

@@ -46,6 +46,12 @@
   {% endif %}
 
   <div class="tx-doc-meta">
+    {% if page.meta and page.meta.date %}
+    <span class="tx-doc-meta__item">
+      {% include ".icons/material/calendar.svg" %}
+      <time datetime="{{ page.meta.date }}">{{ page.meta.date }}</time>
+    </span>
+    {% endif %}
     <span class="tx-doc-meta__item">
       {% include ".icons/material/clock-outline.svg" %}
       {{ ((page.content | striptags | wordcount / 200) | round(0, "ceil") | int) or 1 }} min read
